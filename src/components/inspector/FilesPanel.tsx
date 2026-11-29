@@ -10,11 +10,13 @@ import {
   Search,
 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { codeFileKind } from '@/lib/code-file-kind'
 import { basename } from '@/lib/data'
 import { errorMessage } from '@/lib/errors'
 import { useI18n } from '@/lib/i18n'
 import type { GitStatus, ProjectFileEntry, ProjectRecord } from '@/types/api'
 import { EmptyState, IconButton } from '../ui'
+import { ReadOnlyCodeViewer } from './ReadOnlyCodeViewer'
 
 export interface FileTreeNode {
   id: string
@@ -41,6 +43,10 @@ export function getFileIcon(filename: string) {
     return <Code2 size={13} />
   }
   return <FileText size={13} />
+}
+
+export function isReadOnlyPreviewFile(filename: string): boolean {
+  return codeFileKind(filename) !== undefined
 }
 
 function compareNodes(a: FileTreeNode, b: FileTreeNode): number {
@@ -296,6 +302,7 @@ export function FilesPanel({
   const [searchError, setSearchError] = useState('')
   const [searchTruncated, setSearchTruncated] = useState(false)
   const loadToken = useRef(0)
+  const [selectedFile, setSelectedFile] = useState<{ projectId: string; root: string; path: string; relativePath: string }>()
 
   const load = async () => {
     const token = ++loadToken.current
@@ -463,11 +470,12 @@ export function FilesPanel({
     )
   }
 
+  const preview = selectedFile?.projectId === project.id ? selectedFile : undefined
   const contentLoading = isSearching ? searchLoading : loading
   const contentError = isSearching ? searchError : error
 
   return (
-    <div className="files-panel">
+    <div className={preview ? 'files-panel files-panel--preview' : 'files-panel'}>
       <div className="files-search">
         <Search size={13} />
         <input
@@ -579,10 +587,18 @@ export function FilesPanel({
                 <button
                   type="button"
                   key={node.id}
-                  className="file-tree__item is-file"
+                  className={preview?.path === node.fullPath ? 'file-tree__item is-file is-previewed' : 'file-tree__item is-file'}
                   style={{ paddingLeft: `${8 + node.depth * 14}px` }}
                   title={node.path}
-                  onClick={() => onReveal(node.fullPath)}
+                  aria-current={preview?.path === node.fullPath ? 'true' : undefined}
+                  onClick={() => {
+                    if (isReadOnlyPreviewFile(node.name) && typeof window.prime?.projects.openCodeFile === 'function') {
+                      setSelectedFile({ projectId: project.id, root: node.root, path: node.fullPath, relativePath: node.path })
+                    } else {
+                      onReveal(node.fullPath)
+                    }
+                  }}
+                  onDoubleClick={() => onReveal(node.fullPath)}
                 >
                   <span className="file-tree__expander-placeholder" />
                   <span className="file-tree__icon">{getFileIcon(node.name)}</span>
@@ -625,6 +641,15 @@ export function FilesPanel({
 
         {!contentLoading && !contentError && treeRoots.length === 0 ? <p>{t('inspector.files.noProjectFiles')}</p> : null}
       </div>
+      {preview ? (
+        <ReadOnlyCodeViewer
+          key={`${preview.root}\0${preview.path}`}
+          root={preview.root}
+          path={preview.path}
+          relativePath={preview.relativePath}
+          onClose={() => setSelectedFile(undefined)}
+        />
+      ) : null}
     </div>
   )
 }
