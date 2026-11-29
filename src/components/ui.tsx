@@ -265,7 +265,7 @@ export function OmpMark({ size = 24 }: { size?: number }) {
   // shape still reads at tray/favicon sizes — see assets/brand for the spec.
   const small = size <= 20
   return (
-    <span className="omp-mark" style={{ width: size, height: size }} role="img" aria-label="AIO">
+    <span className="omp-mark" style={{ width: size, height: size }} role="img" aria-label="topchm">
       <svg viewBox="0 0 96 96" fill="none" focusable="false" aria-hidden="true">
         {small ? (
           <g stroke="currentColor" strokeWidth={14} strokeLinecap="butt">
@@ -288,7 +288,7 @@ export function OmpMark({ size = 24 }: { size?: number }) {
 
 export function AppMark({ size = 24 }: { size?: number }) {
   return (
-    <span className="app-mark" style={{ width: size, height: size }} role="img" aria-label="AIO">
+    <span className="app-mark" style={{ width: size, height: size }} role="img" aria-label="topchm">
       <svg viewBox="0 0 96 96" fill="none" focusable="false" aria-hidden="true">
         <rect x="0" y="0" width="96" height="96" fill="#111318" />
         <g transform="translate(11.52 11.52) scale(0.76)" stroke="#F4F2EE" strokeWidth={12} strokeLinecap="butt">

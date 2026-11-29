@@ -17,8 +17,8 @@ if (process.platform === 'win32') {
   const terminalHost = local('terminal-host/')
   const terminalHostTarget = join(terminalHost, 'target')
   await execFileAsync('cargo', ['build', '--release', '--locked', '--target-dir', terminalHostTarget], { cwd: terminalHost, windowsHide: true })
-  const terminalHostSource = join(terminalHostTarget, 'release/aio-terminal-host.exe')
-  const terminalHostDestination = local('sidecar/aio-terminal-host.exe')
+  const terminalHostSource = join(terminalHostTarget, 'release/topchm-terminal-host.exe')
+  const terminalHostDestination = local('sidecar/topchm-terminal-host.exe')
   try {
     await copyFile(terminalHostSource, terminalHostDestination)
   } catch (error) {
@@ -33,7 +33,7 @@ await esbuild.build({
   entryPoints: {
     'workbench-service': local('workbench-service.ts'),
     'omp-metadata-worker': local('omp-metadata-worker.ts'),
-    'aio-bot-cli': local('bot-cli.ts'),
+    'topchm-bot-cli': local('bot-cli.ts'),
   },
   outdir: local('sidecar/'),
   outExtension: { '.js': '.cjs' },
@@ -43,7 +43,7 @@ await esbuild.build({
   target: 'node24',
   format: 'cjs',
   define: {
-    AIO_BOT_SKILL_TEXT: JSON.stringify((await readFile(local('../../assets/aio-skills/aio-bot/SKILL.md'), 'utf8')).replace(/^---[\s\S]*?---\s*/, '')),
+    TOPCHM_BOT_SKILL_TEXT: JSON.stringify((await readFile(local('../../assets/topchm-skills/topchm-bot/SKILL.md'), 'utf8')).replace(/^---[\s\S]*?---\s*/, '')),
   },
   plugins: [{
     name: 'omp-model-metadata',

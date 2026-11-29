@@ -7,7 +7,7 @@ import type { CodingDelta, CodingSession } from '../../../src/types/coding'
 import { CodingCliService, detectCodingExecutable, type CodingRunner } from './service'
 
 const testService = async (run: CodingRunner, opts: { available?: boolean } = {}) => {
-  const directory = await mkdtemp(join(tmpdir(), 'aio-coding-'))
+  const directory = await mkdtemp(join(tmpdir(), 'topchm-coding-'))
   const file = join(directory, 'history.json')
   const cwd = join(directory, 'project')
   const updates: CodingSession[] = []

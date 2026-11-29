@@ -70,14 +70,14 @@ impl Transport {
             command.arg(flag);
         }
         let mut child = command
-            .env("AIO_VERSION", app.package_info().version.to_string())
+            .env("TOPCHM_VERSION", app.package_info().version.to_string())
             .env_remove("NODE_OPTIONS")
             .env_remove("NODE_PATH")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::inherit())
             .spawn()
-            .map_err(|err| format!("Could not launch AIO service: {err}"))?;
+            .map_err(|err| format!("Could not launch topchm service: {err}"))?;
         let output = child.stdout.take().ok_or("Service stdout unavailable")?;
         let input = child.stdin.take().ok_or("Service stdin unavailable")?;
         let pending: Pending = Arc::default();
@@ -117,7 +117,7 @@ impl Transport {
                 }
             }
             for (_, sender) in responses.lock().expect("pending replies lock").drain() {
-                let _ = sender.send(Err("AIO service disconnected".into()));
+                let _ = sender.send(Err("topchm service disconnected".into()));
             }
         });
         Ok(Self {
@@ -231,7 +231,7 @@ pub async fn desktop_request(
         let service = app.state::<DesktopService>();
         let (id, response, pending) = {
             let mut state = service.0.lock().map_err(|err| err.to_string())?;
-            let transport = state.as_mut().ok_or("AIO service is unavailable")?;
+            let transport = state.as_mut().ok_or("topchm service is unavailable")?;
             let (id, response) = transport.send(routed_channel, args)?;
             (id, response, transport.pending.clone())
         };
@@ -239,7 +239,7 @@ pub async fn desktop_request(
             Ok(reply) => reply,
             Err(err) => {
                 pending.lock().expect("pending replies lock").remove(&id);
-                Err(format!("No response from AIO service: {err}"))
+                Err(format!("No response from topchm service: {err}"))
             }
         }
     })

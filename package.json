@@ -1,18 +1,18 @@
 {
-  "name": "ancoder-work",
+  "name": "topchm",
   "version": "2.0.7",
   "private": true,
   "description": "A skill-first desktop workspace for oh-my-pi (OMP)",
   "main": "out/main/index.js",
-  "desktopName": "ancoderwork.desktop",
+  "desktopName": "topchm.desktop",
   "author": {
     "name": "AncoderWork contributors",
     "email": "maintainers@ancoder.ai"
   },
-  "homepage": "https://github.com/AncoderAI/AncoderWork",
+  "homepage": "https://github.com/AncoderAI/topchm",
   "repository": {
     "type": "git",
-    "url": "https://github.com/AncoderAI/AncoderWork.git"
+    "url": "https://github.com/AncoderAI/topchm.git"
   },
   "license": "MIT",
   "type": "module",
@@ -158,7 +158,7 @@
     "publish": {
       "provider": "github",
       "owner": "AncoderAI",
-      "repo": "AncoderWork"
+      "repo": "topchm"
     },
     "afterPack": "scripts/release/after-pack.cjs",
     "extraResources": [

@@ -2,7 +2,7 @@
 param([string]$Installer, [switch]$Trial, [ValidatePattern('^[a-z0-9]+(?:-[a-z0-9]+)*$')][string]$DeliveryTag)
 
 $ErrorActionPreference = 'Stop'
-if ($env:OS -ne 'Windows_NT') { throw 'AIO Windows packaging requires Windows.' }
+if ($env:OS -ne 'Windows_NT') { throw 'topchm Windows packaging requires Windows.' }
 
 $sevenZip = (Get-Command 7z.exe -CommandType Application | Select-Object -First 1).Source
 $builtFromSource = -not [bool]$Installer
@@ -11,7 +11,7 @@ if ($builtFromSource) {
     foreach ($relativePath in @(
         'workbench-dist',
         'sidecar/node.exe',
-        'sidecar/aio-terminal-host.exe',
+        'sidecar/topchm-terminal-host.exe',
         'sidecar/workbench-service.cjs',
         'sidecar/omp-metadata-worker.cjs',
         'sidecar/node_modules',
@@ -28,21 +28,21 @@ if (-not $Installer) {
     Push-Location -LiteralPath $PSScriptRoot
     try {
         & node.exe prepare-workbench.mjs
-        if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the AIO workbench.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Could not prepare the topchm workbench.' }
         & npm.cmd exec --yes --package=@tauri-apps/cli@2.12.6 -- tauri build --bundles nsis -- --locked
-        if ($LASTEXITCODE -ne 0) { throw 'Could not build the AIO installer.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Could not build the topchm installer.' }
     } finally {
         Pop-Location
     }
     $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'src-tauri/tauri.conf.json') -Raw | ConvertFrom-Json
     $bundle = Join-Path $PSScriptRoot 'src-tauri/target/release/bundle/nsis'
     $installers = @(Get-ChildItem -LiteralPath $bundle -Filter "$($config.productName)_$($config.version)_*-setup.exe" -File)
-    if ($installers.Count -ne 1) { throw 'Expected one AIO installer. Pass -Installer to choose the file.' }
+    if ($installers.Count -ne 1) { throw 'Expected one topchm installer. Pass -Installer to choose the file.' }
     $Installer = $installers[0].FullName
 }
 
 $setup = Get-Item -LiteralPath $Installer
-if ($setup.PSIsContainer -or $setup.Name -notlike '*-setup.exe') { throw 'Expected an AIO *-setup.exe installer.' }
+if ($setup.PSIsContainer -or $setup.Name -notlike '*-setup.exe') { throw 'Expected a topchm *-setup.exe installer.' }
 $makensis = (Get-Command makensis.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1).Source
 if (-not $makensis) { $makensis = Join-Path $env:LOCALAPPDATA 'tauri/NSIS/makensis.exe' }
 if (-not (Test-Path -LiteralPath $makensis -PathType Leaf)) { throw 'Could not find makensis.exe in PATH or the Tauri cache.' }
@@ -50,19 +50,19 @@ if (-not (Test-Path -LiteralPath $makensis -PathType Leaf)) { throw 'Could not f
 $portableName = $setup.Name -replace '-setup\.exe$', '-portable.exe'
 $portablePath = Join-Path $setup.DirectoryName $portableName
 $buildId = [guid]::NewGuid().ToString('N')
-$stagingName = '.aio-portable-' + $buildId
+$stagingName = '.topchm-portable-' + $buildId
 $staging = New-Item -ItemType Directory -Path (Join-Path $setup.DirectoryName $stagingName)
 try {
     $payload = Join-Path $staging.FullName 'payload'
     & $sevenZip x $setup.FullName 'ancoder-tauri-spike.exe' 'probe-sidecar\*' "-o$payload" -y
-    if ($LASTEXITCODE -ne 0) { throw 'Could not extract the AIO application from the installer.' }
-    foreach ($file in @('ancoder-tauri-spike.exe', 'probe-sidecar/aio-terminal-host.exe', 'probe-sidecar/node.exe', 'probe-sidecar/workbench-service.cjs', 'probe-sidecar/node_modules/node-pty/package.json')) {
+    if ($LASTEXITCODE -ne 0) { throw 'Could not extract the topchm application from the installer.' }
+    foreach ($file in @('ancoder-tauri-spike.exe', 'probe-sidecar/topchm-terminal-host.exe', 'probe-sidecar/node.exe', 'probe-sidecar/workbench-service.cjs', 'probe-sidecar/node_modules/node-pty/package.json')) {
         if (-not (Test-Path -LiteralPath (Join-Path $payload $file) -PathType Leaf)) { throw "Missing portable payload file $file." }
     }
     $temporaryExe = Join-Path $staging.FullName $portableName
     $icon = Join-Path $PSScriptRoot 'src-tauri/icons/icon.ico'
-    & $makensis "/DAIO_PAYLOAD=$payload" "/DAIO_OUTPUT=$temporaryExe" "/DAIO_ICON=$icon" (Join-Path $PSScriptRoot 'portable-windows.nsi')
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $temporaryExe -PathType Leaf)) { throw 'Could not build the portable AIO executable.' }
+    & $makensis "/DTOPCHM_PAYLOAD=$payload" "/DTOPCHM_OUTPUT=$temporaryExe" "/DTOPCHM_ICON=$icon" (Join-Path $PSScriptRoot 'portable-windows.nsi')
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $temporaryExe -PathType Leaf)) { throw 'Could not build the portable topchm executable.' }
     if (Test-Path -LiteralPath $portablePath -PathType Leaf) {
         try {
             [IO.File]::Replace($temporaryExe, $portablePath, (Join-Path $staging.FullName 'previous-portable.exe'))
@@ -84,7 +84,7 @@ $releaseDirectory = Join-Path $repositoryRoot 'release'
 if (-not (Test-Path -LiteralPath $releaseDirectory -PathType Container)) {
     New-Item -ItemType Directory -Path $releaseDirectory | Out-Null
 }
-$releaseStagingName = '.aio-release-' + $buildId
+$releaseStagingName = '.topchm-release-' + $buildId
 $releaseStagingPath = Join-Path $releaseDirectory $releaseStagingName
 $releaseStaging = New-Item -ItemType Directory -Path $releaseStagingPath
 $releaseSetupName = $setup.Name

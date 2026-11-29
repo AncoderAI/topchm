@@ -8,7 +8,7 @@ import type { CodingCliLaunchPathSummary } from './launch-ledger'
 const roots: string[] = []
 
 function temporaryRoot(): string {
-  const root = mkdtempSync(join(tmpdir(), 'aio-activity-history-'))
+  const root = mkdtempSync(join(tmpdir(), 'topchm-activity-history-'))
   roots.push(root)
   return root
 }
@@ -38,7 +38,7 @@ afterEach(() => {
 })
 
 describe('CodingActivityHistoryService', () => {
-  it('lists ledger and lightweight legacy AIO paths before any directory scan', async () => {
+  it('lists ledger and lightweight legacy topchm paths before any directory scan', async () => {
     const root = temporaryRoot()
     const cwd = join(root, 'project')
     mkdirSync(cwd)
@@ -98,7 +98,7 @@ describe('CodingActivityHistoryService', () => {
     ])
   })
 
-  it('returns zero for an empty workspace, null for a missing one, and rejects paths without AIO history', async () => {
+  it('returns zero for an empty workspace, null for a missing one, and rejects paths without topchm history', async () => {
     const root = temporaryRoot()
     const empty = join(root, 'empty')
     const missing = join(root, 'missing')
@@ -112,7 +112,7 @@ describe('CodingActivityHistoryService', () => {
 
     await expect(service.refresh(empty)).resolves.toBe(0)
     await expect(service.refresh(missing)).resolves.toBeNull()
-    await expect(service.refresh(unrelated)).rejects.toThrow(/no AIO launch history/)
+    await expect(service.refresh(unrelated)).rejects.toThrow(/no topchm launch history/)
   })
 
   it('coalesces concurrent refreshes for the same normalized cwd', async () => {

@@ -74,7 +74,7 @@ afterEach(async () => {
 })
 
 async function fixture(): Promise<{ cwd: string; executable: string }> {
-  const cwd = await mkdtemp(join(tmpdir(), 'aio-codex-adapter-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'topchm-codex-adapter-'))
   fixtureDirectories.push(cwd)
   const script = fakeServer
     .replaceAll("'initialize" + String.fromCharCode(10) + "'", "'initialize' + String.fromCharCode(10)")

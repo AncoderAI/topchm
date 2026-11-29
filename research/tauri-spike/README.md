@@ -1,8 +1,8 @@
-# AIO 2.0.2 · Tauri 2 Windows 预览版
+# topchm 2.0.2 · Tauri 2 Windows 预览版
 
-安装包 `AIO_1.0.0_x64-setup.exe` 的默认入口是 React 工作台。编程智能体菜单位于输入框底部 `+` 的右侧。早期名为 `AncoderWork Tauri Spike` 的安装包打开的是诊断页。诊断探针现在通过调试参数运行。
+安装包 `topchm_1.0.0_x64-setup.exe` 的默认入口是 React 工作台。编程智能体菜单位于输入框底部 `+` 的右侧。早期名为 `AncoderWork Tauri Spike` 的安装包打开的是诊断页。诊断探针现在通过调试参数运行。
 
-会话工作区的运行时选择框提供 OMP、Claude Code 和 Codex。Claude Code 和 Codex 使用本机已安装的 CLI 和对应账号。Windows 下 AIO 会为 Claude Code 检查进程与系统保存的 PATH、原生安装目录 `%USERPROFILE%\.local\bin`、WinGet 和 npm 包的原生入口。打开「能力」中的 Claude Code 插件卡片，可以重新检测、选择 `claude.exe` 或恢复自动检测。卡片显示检测到的路径、版本及失败原因。`AIO_CLAUDE_BINARY` 仍可提供优先自动候选。Codex 可用 `AIO_CODEX_BINARY` 指定绝对路径后重启 AIO。Codex 使用读沙箱，Claude Code 的首版工具范围为 Read、Glob、Grep。 [设计与开发计划](coding-clis-plan.md)
+会话工作区的运行时选择框提供 OMP、Claude Code 和 Codex。Claude Code 和 Codex 使用本机已安装的 CLI 和对应账号。Windows 下 topchm 会为 Claude Code 检查进程与系统保存的 PATH、原生安装目录 `%USERPROFILE%\.local\bin`、WinGet 和 npm 包的原生入口。打开「能力」中的 Claude Code 插件卡片，可以重新检测、选择 `claude.exe` 或恢复自动检测。卡片显示检测到的路径、版本及失败原因。`TOPCHM_CLAUDE_BINARY` 仍可提供优先自动候选。Codex 可用 `TOPCHM_CODEX_BINARY` 指定绝对路径后重启 topchm。Codex 使用读沙箱，Claude Code 的首版工具范围为 Read、Glob、Grep。 [设计与开发计划](coding-clis-plan.md)
 
 原型的应用标识为 `ai.ancoder.work.spike`。它使用固定的外部页面和终端命令，覆盖迁移计划 M1 的三个起点。通过私有标准输入输出与随包 Node 握手，在原生 PTY 上读取输出并调整尺寸，以及在主窗口内创建和隐藏独立 WebView。
 
@@ -42,17 +42,17 @@ $resources = (Resolve-Path research/tauri-spike/sidecar).Path
 
 矩阵依次卸载并重装三个插件。每一轮都会确认另外两个插件的状态不变、已运行终端继续接收输入、新终端可以启动、新任务可以完成，并确认目标插件重装后恢复终端与任务能力。验证使用隔离的临时配置和 smoke CLI，不读取或修改用户插件状态。Windows CI 会执行同一入口。
 
-准备好上节所需的 Node 和 `node-pty` 资源后，从仓库根目录运行 `powershell -NoProfile -File .\research\tauri-spike\package-windows.ps1`。需要在 PATH 中提供 `7z.exe`。构建会在 `src-tauri/target/release/bundle/nsis/` 同时生成 `AIO_<版本>_<架构>-setup.exe` 和 `AIO_<版本>_<架构>-portable.exe`。
+准备好上节所需的 Node 和 `node-pty` 资源后，从仓库根目录运行 `powershell -NoProfile -File .\research\tauri-spike\package-windows.ps1`。需要在 PATH 中提供 `7z.exe`。构建会在 `src-tauri/target/release/bundle/nsis/` 同时生成 `topchm_<版本>_<架构>-setup.exe` 和 `topchm_<版本>_<架构>-portable.exe`。
 
-双击绿色版 EXE 即可启动。它会把程序和 Node 终端组件解包到临时目录，在 AIO 退出后清理。应用设置仍保存在 Windows 用户数据目录。系统需要安装 WebView2 Runtime。已生成安装包时，可以用 `-Installer <安装包路径>` 单独生成同一构建的绿色版。旧绿色版正在运行并锁定文件时，新版会以带后缀的文件名生成。
+双击绿色版 EXE 即可启动。它会把程序和 Node 终端组件解包到临时目录，在 topchm 退出后清理。应用设置仍保存在 Windows 用户数据目录。系统需要安装 WebView2 Runtime。已生成安装包时，可以用 `-Installer <安装包路径>` 单独生成同一构建的绿色版。旧绿色版正在运行并锁定文件时，新版会以带后缀的文件名生成。
 
 ## Windows 自动验证
 
-Windows NSIS 安装器为当前用户注册 `Open with AIO`。在资源管理器中右键文件夹或文件夹内的空白区域即可打开对应项目。Windows 11 可从「显示更多选项」找到该命令。已运行的 AIO 窗口也能接收新目录。卸载时会移除这两项菜单。自动验证会启动解包后的程序，确认带空格和中文的目录能导入并切换为活动项目。
+Windows NSIS 安装器为当前用户注册 `Open with topchm`。在资源管理器中右键文件夹或文件夹内的空白区域即可打开对应项目。Windows 11 可从「显示更多选项」找到该命令。已运行的 topchm 窗口也能接收新目录。卸载时会移除这两项菜单。自动验证会启动解包后的程序，确认带空格和中文的目录能导入并切换为活动项目。
 
-同一项目内的连续提问会复用活跃的 Claude CLI 或 Codex App Server。第一段正文立即通过专用事件传给工作台，随后在约 16 毫秒的窗口内合并连续的小片段。窗口大小是 AIO 的刷新策略，模型生成和网络重连仍会影响实际响应时间。界面会显示公开回复正文、运行状态与错误。单条正文最多 8 MiB，超过容量会报错。之前版本的 16,000 字符及 16 条消息静默截断已移除。
+同一项目内的连续提问会复用活跃的 Claude CLI 或 Codex App Server。第一段正文立即通过专用事件传给工作台，随后在约 16 毫秒的窗口内合并连续的小片段。窗口大小是 topchm 的刷新策略，模型生成和网络重连仍会影响实际响应时间。界面会显示公开回复正文、运行状态与错误。单条正文最多 8 MiB，超过容量会报错。之前版本的 16,000 字符及 16 条消息静默截断已移除。
 
-需要真实模型验收时，在本机 CLI 已登录后运行以下命令。测试使用单独的临时项目和 AIO 配置，向所选模型实际发送两轮短请求。测试从安装包解出的 WebView 点击发送，要求两轮都在回合结束前显示部分正文，并验证第二轮能引用第一轮的随机标记。结果写入本轮的 `live-ui.json`，其中 `firstVisibleTextMs` 为两次点击到首段可见正文的延迟。对应的 `verification.json` 必须先通过下方常规打包验证。
+需要真实模型验收时，在本机 CLI 已登录后运行以下命令。测试使用单独的临时项目和 topchm 配置，向所选模型实际发送两轮短请求。测试从安装包解出的 WebView 点击发送，要求两轮都在回合结束前显示部分正文，并验证第二轮能引用第一轮的随机标记。结果写入本轮的 `live-ui.json`，其中 `firstVisibleTextMs` 为两次点击到首段可见正文的延迟。对应的 `verification.json` 必须先通过下方常规打包验证。
 
 ```powershell
 .\research\tauri-spike\verify-live-cli-ui.ps1 -VerificationDirectory <本次打包验证目录> -Provider claude

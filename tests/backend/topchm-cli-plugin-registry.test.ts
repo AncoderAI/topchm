@@ -8,7 +8,7 @@ import type { TerminalAgent } from '../../src/types/api'
 const directories: string[] = []
 
 async function setup(detect: (id: TerminalAgent) => Promise<string | null | undefined> = async () => process.execPath) {
-  const directory = await mkdtemp(join(tmpdir(), 'aio-cli-plugins-'))
+  const directory = await mkdtemp(join(tmpdir(), 'topchm-cli-plugins-'))
   directories.push(directory)
   const statePath = join(directory, 'plugins.json')
   return { statePath, registry: new CodingCliPluginRegistry(statePath, detect) }
@@ -54,7 +54,7 @@ describe('CodingCliPluginRegistry', () => {
   })
 
   it('validates and persists a Claude executable override without replacing it after a failed choice', async () => {
-    const directory = await mkdtemp(join(tmpdir(), 'aio-cli-plugins-'))
+    const directory = await mkdtemp(join(tmpdir(), 'topchm-cli-plugins-'))
     directories.push(directory)
     const statePath = join(directory, 'plugins.json')
     const selected = join(directory, 'claude.exe')
@@ -161,7 +161,7 @@ describe('CodingCliPluginRegistry', () => {
   })
 
   it('requires an installed, enabled, compatible plugin with a real executable', async () => {
-    const missing = join(tmpdir(), 'aio-missing-cli-executable')
+    const missing = join(tmpdir(), 'topchm-missing-cli-executable')
     const detect = vi.fn(async (id: TerminalAgent) => id === 'omp' ? process.execPath : missing)
     const { registry } = await setup(detect)
     await registry.set('omp', 'install')

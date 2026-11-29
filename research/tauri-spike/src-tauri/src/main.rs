@@ -105,15 +105,15 @@ fn desktop_ui_ready(
         return Err("UI verification is not enabled".into());
     }
     if passed {
-        println!("AIO React workbench and desktop bridge verified");
+        println!("topchm React workbench and desktop bridge verified");
         if let Some(samples) = timings {
             if samples.len() == 2 {
-                println!("AIO first visible text ms: {},{}", samples[0], samples[1]);
+                println!("topchm first visible text ms: {},{}", samples[0], samples[1]);
             }
         }
     } else {
         eprintln!(
-            "AIO React workbench did not initialize: {}",
+            "topchm React workbench did not initialize: {}",
             detail.unwrap_or_default()
         );
     }
@@ -527,7 +527,7 @@ fn main() {
                                     await new Promise((resolve) => setTimeout(resolve, 100));
                                     continue;
                                 }
-                                if (document.title === 'AIO'
+                                if (document.title === 'topchm'
                                     && document.querySelector('#root .app-shell[data-ready="true"] .workbench__content')
                                     && !document.querySelector('#sidecar, #pty, #show, #hide')) {
                                     const [meta, settings, projects, runtimes] = await Promise.all([
@@ -605,7 +605,7 @@ fn main() {
                                                 && active.querySelector('.terminal-live-dot.is-connected') ? active : null;
                                         }, 'Runtime did not open a new terminal: ' + name, 160);
                                         const terminalId = marker ? await waitFor(() => [...agentTerminalOutputs]
-                                            .find(([, output]) => output.includes('AIO-TERMINAL-' + marker))?.[0],
+                                            .find(([, output]) => output.includes('topchm-TERMINAL-' + marker))?.[0],
                                             'Incorrect process output for terminal: ' + name, 120) : undefined;
                                         const terminalOutput = () => agentTerminalOutputs.get(terminalId);
                                         if (marker === 'CLAUDE') {
@@ -628,7 +628,7 @@ fn main() {
                                                 input.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', code: 'KeyK', keyCode: 75, ctrlKey: true, bubbles: true, cancelable: true }));
                                                 await waitFor(() => keys.length >= 3, 'Terminal did not receive the keyboard shortcuts');
                                                 if (keys.join('|') !== '\x1b[Z|\x1b[Z|\x0b' || document.querySelector('.command-palette')) {
-                                                    throw new Error('AIO intercepted or duplicated terminal shortcuts');
+                                                    throw new Error('topchm intercepted or duplicated terminal shortcuts');
                                                 }
                                             } finally { stopKeyProbe(); }
                                         }
@@ -650,13 +650,13 @@ fn main() {
                                             };
                                             const expectOutput = (marker) => waitFor(() => terminalOutput()?.includes(marker),
                                                 'Composer input was not executed in the active OMP terminal: ' + marker, 120);
-                                            await setCommand('echo AIO-%OS%-ENTER');
+                                            await setCommand('echo topchm-%OS%-ENTER');
                                             input.focus();
                                             input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-                                            await expectOutput('AIO-Windows_NT-ENTER');
+                                            await expectOutput('topchm-Windows_NT-ENTER');
                                             await waitFor(() => input.value === '', 'Keyboard delivery did not clear the draft');
-                                            (await setCommand('echo AIO-%OS%-BUTTON')).click();
-                                            await expectOutput('AIO-Windows_NT-BUTTON');
+                                            (await setCommand('echo topchm-%OS%-BUTTON')).click();
+                                            await expectOutput('topchm-Windows_NT-BUTTON');
                                             await waitFor(() => input.value === '', 'Terminal delivery did not clear the draft');
                                             if (rpcCalls) {
                                                 throw new Error('Terminal delivery also called OMP RPC');
@@ -665,10 +665,10 @@ fn main() {
                                             const toggle = document.querySelector('button[aria-label^="Toggle terminal"],button[aria-label^="\u5207\u6362\u7ec8\u7aef"]');
                                             toggle.click();
                                             await waitFor(() => drawer.hidden, 'Could not hide OMP terminal for fallback test');
-                                            (await setCommand('AIO smoke ordinary composer')).click();
+                                            (await setCommand('topchm smoke ordinary composer')).click();
                                             await waitFor(() => rpcCalls === 1,
                                                 'Hiding the OMP terminal did not return the composer to OMP RPC', 120);
-                                            await waitFor(() => input.value === 'AIO smoke ordinary composer', 'Fallback did not finish restoring its test draft', 120);
+                                            await waitFor(() => input.value === 'topchm smoke ordinary composer', 'Fallback did not finish restoring its test draft', 120);
                                             setDraft('');
                                             toggle.click();
                                             await waitFor(() => !drawer.hidden && tab.classList.contains('is-active'), 'Could not reopen the OMP terminal');
@@ -685,15 +685,15 @@ fn main() {
                                             try {
                                                 const panel = await waitFor(() => document.querySelector('.coding-cli-panel[aria-label="' + name + '"]'), 'Missing composer for ' + name);
                                                 const input = panel.querySelector('textarea');
-                                                const expectOutput = (suffix) => waitFor(() => terminalOutput()?.includes('AIO-Windows_NT-' + marker + '-' + suffix),
+                                                const expectOutput = (suffix) => waitFor(() => terminalOutput()?.includes('topchm-Windows_NT-' + marker + '-' + suffix),
                                                     'Composer did not submit to the ' + name + ' terminal: ' + suffix, 120);
                                                 const fill = async (prompt) => {
                                                     Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(input, prompt);
                                                     input.dispatchEvent(new Event('input', { bubbles: true }));
                                                     return waitFor(() => panel.querySelector('button[type="submit"]:not(:disabled)'), 'Send unavailable: ' + name);
                                                 };
-                                                const keyboardPrompt = 'echo AIO-%OS%-' + marker + '-ENTER';
-                                                const clickPrompt = 'echo AIO-%OS%-' + marker + '-CLICK';
+                                                const keyboardPrompt = 'echo topchm-%OS%-' + marker + '-ENTER';
+                                                const clickPrompt = 'echo topchm-%OS%-' + marker + '-CLICK';
                                                 await fill(keyboardPrompt);
                                                 input.focus();
                                                 input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
@@ -706,9 +706,9 @@ fn main() {
                                                 const toggle = document.querySelector('button[aria-label^="Toggle terminal"],button[aria-label^="\u5207\u6362\u7ec8\u7aef"]');
                                                 toggle.click();
                                                 await waitFor(() => drawer.hidden, 'Could not hide the ' + name + ' terminal');
-                                                const fallbackPrompt = 'AIO smoke RPC fallback ' + name;
+                                                const fallbackPrompt = 'topchm smoke RPC fallback ' + name;
                                                 (await fill(fallbackPrompt)).click();
-                                                await waitFor(() => rpcPrompts.has(fallbackPrompt) && panel.textContent.includes('AIO smoke reply: ' + fallbackPrompt),
+                                                await waitFor(() => rpcPrompts.has(fallbackPrompt) && panel.textContent.includes('topchm smoke reply: ' + fallbackPrompt),
                                                     'Hiding the terminal did not return the composer to ' + name + ' RPC', 120);
                                                 if (rpcPrompts.has(keyboardPrompt) || rpcPrompts.has(clickPrompt)) {
                                                     throw new Error('Terminal delivery also used the ' + name + ' RPC');
@@ -759,8 +759,8 @@ fn main() {
                                                 'Terminal did not open in the project folder', 120);
                                             const drawer = document.querySelector('.terminal-drawer');
                                             terminalOutputs.set(firstId, '');
-                                            runTerminalCommand('cd\nset AIO_SMOKE_VALUE=WORKBENCH\necho AIO-%AIO_SMOKE_VALUE%-PTY');
-                                            await waitFor(() => terminalOutputs.get(firstId).includes('AIO-WORKBENCH-PTY'), 'Terminal command did not produce output', 120);
+                                            runTerminalCommand('cd\nset TOPCHM_SMOKE_VALUE=WORKBENCH\necho topchm-%TOPCHM_SMOKE_VALUE%-PTY');
+                                            await waitFor(() => terminalOutputs.get(firstId).includes('topchm-WORKBENCH-PTY'), 'Terminal command did not produce output', 120);
                                             const directoryOutput = terminalOutputs.get(firstId).replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, '').replace(/[\r\n]/g, '');
                                             if (!directoryOutput.toLowerCase().includes(workspace.primaryFolder.toLowerCase())) {
                                                 throw new Error('The shell working directory differs from the active workspace');
@@ -769,8 +769,8 @@ fn main() {
                                             drawer.querySelector('.terminal-tabs > .icon-button').click();
                                             const secondId = await waitFor(() => [...terminalOutputs].find(([id, output]) => id !== firstId && output.includes(expectedFolder + '>'))?.[0],
                                                 'Second terminal did not connect', 120);
-                                            runTerminalCommand('set AIO_SMOKE_VALUE=SECOND\necho AIO-%AIO_SMOKE_VALUE%-PTY');
-                                            await waitFor(() => terminalOutputs.get(secondId)?.includes('AIO-SECOND-PTY'), 'Second terminal did not produce output', 120);
+                                            runTerminalCommand('set TOPCHM_SMOKE_VALUE=SECOND\necho topchm-%TOPCHM_SMOKE_VALUE%-PTY');
+                                            await waitFor(() => terminalOutputs.get(secondId)?.includes('topchm-SECOND-PTY'), 'Second terminal did not produce output', 120);
                                             const secondSurface = document.querySelector(terminalSurface);
                                             const tabs = [...drawer.querySelectorAll('[role="tab"]')];
                                             const botSelector = () => document.querySelector('[data-testid="bot-selector"]');
@@ -783,17 +783,17 @@ fn main() {
                                                 throw new Error('Missing Bot choices or unexpected default');
                                             }
                                             selectBot('claude');
-                                            const botId = await waitFor(() => [...terminalOutputs].find(([, output]) => output.includes('AIO-TERMINAL-CLAUDE'))?.[0],
+                                            const botId = await waitFor(() => [...terminalOutputs].find(([, output]) => output.includes('topchm-TERMINAL-CLAUDE'))?.[0],
                                                 'Claude Bot did not start', 120);
                                             await waitFor(() => [...drawer.querySelectorAll('[role="tab"]')].some(tab => tab.textContent.includes('_Bot')), 'Missing Bot tab label');
                                             tabs[1].click();
                                             const botInput = document.querySelector('.composer textarea, .coding-cli-composer textarea');
-                                            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(botInput, 'echo AIO-%OS%-BOT');
+                                            Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(botInput, 'echo topchm-%OS%-BOT');
                                             botInput.dispatchEvent(new Event('input', { bubbles: true }));
                                             await waitFor(() => !botInput.closest('form, .composer, .coding-cli-composer')?.querySelector('.send-button')?.disabled, 'Bot composer is disabled');
                                             botInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
-                                            await waitFor(() => terminalOutputs.get(botId)?.includes('AIO-Windows_NT-BOT'), 'Bot missed composer input while another tab was selected', 120);
-                                            if (terminalOutputs.get(secondId)?.includes('AIO-Windows_NT-BOT')) throw new Error('Composer also submitted to the selected shell');
+                                            await waitFor(() => terminalOutputs.get(botId)?.includes('topchm-Windows_NT-BOT'), 'Bot missed composer input while another tab was selected', 120);
+                                            if (terminalOutputs.get(secondId)?.includes('topchm-Windows_NT-BOT')) throw new Error('Composer also submitted to the selected shell');
                                             selectBot('none');
                                             await waitFor(() => exitedTerminals.has(botId) && drawer.querySelectorAll('[role="tab"]').length === 2, 'Disabling the Bot did not release its terminal', 120);
                                             agentTerminalOutputs.delete(botId);
@@ -807,12 +807,12 @@ fn main() {
                                             await waitFor(() => drawer.isConnected && drawer.hidden, 'The panel close button did not hide the drawer');
                                             toggle.click();
                                             await waitFor(() => !drawer.hidden && tabs[1]?.getAttribute('aria-selected') === 'true', 'The second tab was not preserved');
-                                            runTerminalCommand('echo AIO-%AIO_SMOKE_VALUE%-RESUMED');
-                                            await waitFor(() => terminalOutputs.get(secondId)?.includes('AIO-SECOND-RESUMED'), 'The second shell did not retain its state');
+                                            runTerminalCommand('echo topchm-%TOPCHM_SMOKE_VALUE%-RESUMED');
+                                            await waitFor(() => terminalOutputs.get(secondId)?.includes('topchm-SECOND-RESUMED'), 'The second shell did not retain its state');
                                             tabs[0].click();
                                             await waitFor(() => firstSurface && document.querySelector(terminalSurface) === firstSurface, 'The first terminal surface was replaced');
-                                            runTerminalCommand('echo AIO-%AIO_SMOKE_VALUE%-RESUMED');
-                                            await waitFor(() => terminalOutputs.get(firstId)?.includes('AIO-WORKBENCH-RESUMED'), 'The first shell did not retain its state');
+                                            runTerminalCommand('echo topchm-%TOPCHM_SMOKE_VALUE%-RESUMED');
+                                            await waitFor(() => terminalOutputs.get(firstId)?.includes('topchm-WORKBENCH-RESUMED'), 'The first shell did not retain its state');
                                             if (drawer.querySelectorAll('[role="tab"]').length !== 2 || exitedTerminals.has(firstId) || exitedTerminals.has(secondId)) {
                                                 throw new Error('Hiding the drawer changed its running terminals');
                                             }
@@ -896,18 +896,18 @@ fn main() {
                                     if (liveProvider) {
                                         const panel = await selectRuntime(liveProvider);
                                         const nonce = crypto.randomUUID();
-                                        const expected = Array.from({ length: 8 }, (_, n) => 'AIO-' + (n + 1) + '-' + nonce).join('\n');
+                                        const expected = Array.from({ length: 8 }, (_, n) => 'topchm-' + (n + 1) + '-' + nonce).join('\n');
                                         await clickSend(panel, 'Output exactly the following eight lines as plain text, without tools or code fences:\n' + expected, expected, true);
-                                        await clickSend(panel, 'Repeat the same eight lines from your last reply, replacing only AIO with WARM. No tools or code fences.', expected.replaceAll('AIO-', 'WARM-'), true);
+                                        await clickSend(panel, 'Repeat the same eight lines from your last reply, replacing only topchm with WARM. No tools or code fences.', expected.replaceAll('topchm-', 'WARM-'), true);
                                         break;
                                     }
                                     const claudePanel = await selectRuntime('Claude Code');
                                     assertLayout(claudePanel);
-                                    await clickSend(claudePanel, 'AIO smoke Claude', 'AIO smoke reply: AIO smoke Claude');
-                                    await clickSend(claudePanel, 'AIO smoke login error', 'Claude Code: Not logged in');
+                                    await clickSend(claudePanel, 'topchm smoke Claude', 'topchm smoke reply: topchm smoke Claude');
+                                    await clickSend(claudePanel, 'topchm smoke login error', 'Claude Code: Not logged in');
                                     const codexPanel = await selectRuntime('Codex');
                                     assertLayout(codexPanel);
-                                    await clickSend(codexPanel, 'AIO smoke Codex', 'AIO smoke reply: AIO smoke Codex');
+                                    await clickSend(codexPanel, 'topchm smoke Codex', 'topchm smoke reply: topchm smoke Codex');
                                     stopAgentTerminalData?.();
                                     const changed = await window.prime.settings.update({ locale: 'zh-CN' });
                                     const confirmed = await window.prime.settings.get();
@@ -951,7 +951,7 @@ fn main() {
                     let app = app.handle().clone();
                     std::thread::spawn(move || {
                         std::thread::sleep(Duration::from_secs(if live_provider.is_some() { 390 } else { 35 }));
-                        eprintln!("AIO UI verification timed out");
+                        eprintln!("topchm UI verification timed out");
                         app.exit(1);
                     });
                 }
@@ -988,7 +988,7 @@ fn main() {
             desktop_ui_drop
         ])
         .build(tauri::generate_context!())
-        .expect("build AIO Tauri preview")
+        .expect("build topchm Tauri preview")
         .run(|app, event| {
             if matches!(event, tauri::RunEvent::Exit) { app.state::<DesktopService>().stop(); }
         });

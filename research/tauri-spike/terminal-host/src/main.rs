@@ -18,7 +18,7 @@ use windows_sys::Win32::{
 };
 
 fn usage() -> ! {
-    eprintln!("Usage: aio-terminal-host.exe <program> [args...]");
+    eprintln!("Usage: topchm-terminal-host.exe <program> [args...]");
     process::exit(2)
 }
 
@@ -95,7 +95,7 @@ fn run() -> Result<i32, String> {
 #[cfg(not(windows))]
 fn run() -> Result<i32, String> {
     let _ = env::args_os();
-    Err("aio-terminal-host is only available on Windows".into())
+    Err("topchm-terminal-host is only available on Windows".into())
 }
 
 fn main() {

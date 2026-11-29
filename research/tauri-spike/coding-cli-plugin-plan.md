@@ -1,6 +1,6 @@
-# AIO 编码 CLI 插件开发计划
+# topchm 编码 CLI 插件开发计划
 
-本计划对应[已确定的设计](coding-cli-plugin-design.md)，目标平台为交付给用户的 AIO Windows Tauri 工作台。
+本计划对应[已确定的设计](coding-cli-plugin-design.md)，目标平台为交付给用户的 topchm Windows Tauri 工作台。
 
 | 工作项 | 交付与验证 |
 | --- | --- |
@@ -13,9 +13,9 @@
 
 ## 使用入口
 
-在 AIO 的「能力」或设置的智能体页面管理官方 CLI 插件。安装插件后，AIO 检查本机的厂商 CLI。Claude Code 和 Codex 可通过 PATH 或分别通过 `AIO_CLAUDE_BINARY`、`AIO_CODEX_BINARY` 指定可执行文件。安装插件本身不需要供应商账号。实际调用沿用 CLI 自己的登录和授权。
+在 topchm 的「能力」或设置的智能体页面管理官方 CLI 插件。安装插件后，topchm 检查本机的厂商 CLI。Claude Code 和 Codex 可通过 PATH 或分别通过 `TOPCHM_CLAUDE_BINARY`、`TOPCHM_CODEX_BINARY` 指定可执行文件。安装插件本身不需要供应商账号。实际调用沿用 CLI 自己的登录和授权。
 
-全新配置从零个已安装插件开始。已有 AIO 配置首次升级时，将本机检测到的旧版 CLI 迁移为已安装、已启用。后续启动读取用户选择，包括禁用和卸载。宿主校验用户数据目录内的 `coding-cli-plugins/<id>/manifest.json`，清单缺失或内容异常时可在管理页重新安装。
+全新配置从零个已安装插件开始。已有 topchm 配置首次升级时，将本机检测到的旧版 CLI 迁移为已安装、已启用。后续启动读取用户选择，包括禁用和卸载。宿主校验用户数据目录内的 `coding-cli-plugins/<id>/manifest.json`，清单缺失或内容异常时可在管理页重新安装。
 
 工作台中的调用方可以用以下接口提交无头任务。将示例中的插件 ID 换成已就绪的 `claude`、`codex` 或 `omp`。回调收到的是该任务的累计文本快照。
 

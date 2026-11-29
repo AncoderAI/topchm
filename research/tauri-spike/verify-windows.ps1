@@ -156,7 +156,7 @@ try {
     }
     Invoke-LoggedNative $sevenZip @('x', $verifiedBundle, "-o$appRoot", '-y') (Join-Path $runRoot 'extract.log')
     $app = Join-Path $appRoot 'ancoder-tauri-spike.exe'
-    $terminalHost = Join-Path $appRoot 'probe-sidecar/aio-terminal-host.exe'
+    $terminalHost = Join-Path $appRoot 'probe-sidecar/topchm-terminal-host.exe'
     $bundledNode = Join-Path $appRoot 'probe-sidecar/node.exe'
     if (-not (Test-Path -LiteralPath $app -PathType Leaf)) { throw 'App executable is missing from the bundle.' }
     if (-not (Test-Path -LiteralPath $terminalHost -PathType Leaf)) { throw 'Terminal process host is missing from the bundle.' }
@@ -205,7 +205,7 @@ try {
     $explorerProject = Join-Path $runRoot ($unicodePrefix + ' Explorer Project')
     New-Item -ItemType Directory -Path $explorerProject -Force | Out-Null
     $ui = @(Invoke-AppProbe -Name 'workbench-ui' -ProbeArguments @('--smoke-ui', $uiProfile, '--open-folder', $explorerProject))
-    if ($ui -cnotcontains 'AIO React workbench and desktop bridge verified') {
+    if ($ui -cnotcontains 'topchm React workbench and desktop bridge verified') {
         throw 'The installed workbench renderer did not initialize with its desktop bridge.'
     }
     if (Select-String -LiteralPath (Join-Path $runRoot 'workbench-ui.stderr.log') -SimpleMatch 'AttachConsole failed' -Quiet) {
@@ -233,7 +233,7 @@ try {
     New-Item -ItemType Directory -Path $dropProject -Force | Out-Null
     Set-Content -LiteralPath $dropFile -Value 'A regular file must not become a project.'
     $drop = @(Invoke-AppProbe -Name 'folder-drop' -ProbeArguments @('--smoke-ui', $dropProfile, '--drop-folder', $dropFile, $dropProject))
-    if ($drop -cnotcontains 'AIO React workbench and desktop bridge verified') {
+    if ($drop -cnotcontains 'topchm React workbench and desktop bridge verified') {
         throw 'Dropping a folder did not switch the workbench to that project.'
     }
     $report.checks.droppedFolderOpened = $true

@@ -1,16 +1,16 @@
 Unicode true
-Name "AIO"
-Icon "${AIO_ICON}"
-OutFile "${AIO_OUTPUT}"
+Name "topchm"
+Icon "${TOPCHM_ICON}"
+OutFile "${TOPCHM_OUTPUT}"
 RequestExecutionLevel user
 SilentInstall silent
 SetCompressor /SOLID lzma
 
 Section
     InitPluginsDir
-    SetOutPath "$PLUGINSDIR\AIO"
-    File "${AIO_PAYLOAD}\ancoder-tauri-spike.exe"
-    File /r "${AIO_PAYLOAD}\probe-sidecar"
+    SetOutPath "$PLUGINSDIR\topchm"
+    File "${TOPCHM_PAYLOAD}\ancoder-tauri-spike.exe"
+    File /r "${TOPCHM_PAYLOAD}\probe-sidecar"
     ClearErrors
     ExecWait '"$OUTDIR\ancoder-tauri-spike.exe"' $0
     IfErrors launch_failed
@@ -18,7 +18,7 @@ Section
     Goto done
 
 launch_failed:
-    MessageBox MB_OK|MB_ICONSTOP "AIO could not be started."
+    MessageBox MB_OK|MB_ICONSTOP "topchm could not be started."
     SetErrorLevel 1
 done:
     SetOutPath "$EXEDIR"

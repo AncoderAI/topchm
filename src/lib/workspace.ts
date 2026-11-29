@@ -1,7 +1,7 @@
 import type { GitStatus, ProjectRecord, RuntimeInfo, SessionRecord } from '@/types/api'
 
 export const MAX_OPEN_PROJECTS = 20
-const CLOSED_SIDEBAR_PROJECTS = 'aio.closed-sidebar-projects'
+const CLOSED_SIDEBAR_PROJECTS = 'topchm.closed-sidebar-projects'
 
 export function readClosedSidebarProjects(): Set<string> {
   try {

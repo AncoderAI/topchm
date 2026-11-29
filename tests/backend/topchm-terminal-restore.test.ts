@@ -8,7 +8,7 @@ const terminalId = '00000000-0000-4000-8000-000000000001'
 const nativeId = '00000000-0000-4000-8000-000000000002'
 
 it('retains the 10 most recently opened projects and native terminal recovery IDs across startup', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'aio-terminal-restore-'))
+  const directory = await mkdtemp(join(tmpdir(), 'topchm-terminal-restore-'))
   const statePath = join(directory, 'state.json')
   try {
     const store = new JsonStateStore(statePath)

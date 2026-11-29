@@ -48,7 +48,7 @@ function fakeClaude(frames: (turn: number) => unknown[]) {
 beforeEach(() => start.mockReset())
 
 it('lets restricted Claude read only the chosen user settings path for login', async () => {
-  const configDir = await mkdtemp(join(tmpdir(), 'aio-claude-settings-'))
+  const configDir = await mkdtemp(join(tmpdir(), 'topchm-claude-settings-'))
   const settings = join(configDir, 'settings.json')
   await writeFile(settings, '{}')
   const previous = process.env.CLAUDE_CONFIG_DIR

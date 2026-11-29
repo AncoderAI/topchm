@@ -23,7 +23,7 @@ interface TauriGlobals {
 type DesktopDomain = keyof PrimeWorkApi
 
 const tauriGlobals = (window as typeof window & { __TAURI__?: TauriGlobals }).__TAURI__
-if (!tauriGlobals) throw new Error('AIO requires the Tauri desktop bridge')
+if (!tauriGlobals) throw new Error('topchm requires the Tauri desktop bridge')
 const tauri = tauriGlobals
 
 const domainNames: Record<DesktopDomain, string> = {
@@ -129,7 +129,7 @@ function terminalBridgeMethod(property: string): ((...args: never[]) => unknown)
         // Separate Tauri invokes are asynchronous. Preserve the order of keystrokes and paste events.
         const input = terminalInput.then(() => request<void>('terminal:input', args))
         terminalInput = input.catch((error) => {
-          console.error('AIO terminal input failed:', error)
+          console.error('topchm terminal input failed:', error)
         })
         return input
       }
@@ -137,7 +137,7 @@ function terminalBridgeMethod(property: string): ((...args: never[]) => unknown)
     case 'setActiveContext':
     case 'clearActiveContext':
       return (...args: unknown[]) => {
-        void request('terminal:' + methodName(property), args).catch((error) => console.error('AIO terminal request failed:', error))
+        void request('terminal:' + methodName(property), args).catch((error) => console.error('topchm terminal request failed:', error))
       }
     default: return undefined
   }
@@ -156,7 +156,7 @@ function subscribe(eventName: string, callback: (payload: unknown) => void, noti
       if (notifyOnReady) callback(undefined)
     }
   }).catch((error) => {
-    if (!cancelled) console.error('AIO could not subscribe to ' + eventName + ':', error)
+    if (!cancelled) console.error('topchm could not subscribe to ' + eventName + ':', error)
   })
   return () => {
     cancelled = true

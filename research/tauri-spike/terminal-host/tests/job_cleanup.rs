@@ -74,7 +74,7 @@ impl Drop for HostedTerminal {
 
 fn launch_host(script: &Path, pid_file: &Path) -> HostedTerminal {
     HostedTerminal(
-        Command::new(env!("CARGO_BIN_EXE_aio-terminal-host"))
+        Command::new(env!("CARGO_BIN_EXE_topchm-terminal-host"))
             .arg("node.exe")
             .arg(script)
             .arg(pid_file)
@@ -88,7 +88,7 @@ fn launch_host(script: &Path, pid_file: &Path) -> HostedTerminal {
 
 #[test]
 fn propagates_the_terminal_program_exit_code() {
-    let status = Command::new(env!("CARGO_BIN_EXE_aio-terminal-host"))
+    let status = Command::new(env!("CARGO_BIN_EXE_topchm-terminal-host"))
         .args(["cmd.exe", "/D", "/C", "exit", "37"])
         .status()
         .expect("launch terminal host");
@@ -101,7 +101,7 @@ fn closing_one_terminal_kills_its_detached_tree_and_preserves_its_sibling() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let fixture_dir = std::env::temp_dir().join(format!("aio-terminal-host-{unique}"));
+    let fixture_dir = std::env::temp_dir().join(format!("topchm-terminal-host-{unique}"));
     fs::create_dir(&fixture_dir).unwrap();
     let script = fixture_dir.join("detached-child.cjs");
     fs::write(
@@ -146,7 +146,7 @@ fn cleans_up_a_detached_descendant_after_the_intermediate_program_exits() {
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let fixture_dir = std::env::temp_dir().join(format!("aio-terminal-host-exit-{unique}"));
+    let fixture_dir = std::env::temp_dir().join(format!("topchm-terminal-host-exit-{unique}"));
     fs::create_dir(&fixture_dir).unwrap();
     let script = fixture_dir.join("orphan-child.cjs");
     fs::write(

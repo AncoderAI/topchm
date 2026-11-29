@@ -30,7 +30,7 @@ describe('coding CLI process discovery', () => {
 
   it('does not classify helpers or prompts that merely mention a CLI', () => {
     expect(classifyCodingCliProcesses([
-      { pid: 41, name: 'aio-terminal-host.exe', commandLine: 'aio-terminal-host.exe claude.exe' },
+      { pid: 41, name: 'topchm-terminal-host.exe', commandLine: 'topchm-terminal-host.exe claude.exe' },
       { pid: 42, name: 'node.exe', commandLine: 'node.exe app.js "look at @anthropic-ai/claude-code/cli.js"' },
       { pid: 43, name: 'powershell.exe', commandLine: 'powershell.exe -Command codex' },
       { pid: 44, name: 'claude-helper.exe', commandLine: 'claude-helper.exe' },

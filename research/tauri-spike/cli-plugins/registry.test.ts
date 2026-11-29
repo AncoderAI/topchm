@@ -6,7 +6,7 @@ import test from 'node:test'
 import { CodingCliPluginRegistry } from './registry'
 
 async function fixture(state?: unknown) {
-  const root = await mkdtemp(join(tmpdir(), 'aio-cli-registry-'))
+  const root = await mkdtemp(join(tmpdir(), 'topchm-cli-registry-'))
   const file = join(root, 'profile', 'plugins.json')
   if (state !== undefined) {
     await mkdir(dirname(file), { recursive: true })

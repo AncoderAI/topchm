@@ -13,7 +13,7 @@ export const claudeAdapter: CodingCliAdapter = {
     provider: 'claude',
     unavailableMessage: 'Claude Code CLI is not installed',
     executableCandidates(env, platform) {
-      const override = env.AIO_CLAUDE_BINARY
+      const override = env.TOPCHM_CLAUDE_BINARY
       if (override) return [override]
       const name = platform === 'win32' ? 'claude.exe' : 'claude'
       const candidates = codingCliExecutableCandidates(name, env, platform)

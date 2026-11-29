@@ -268,11 +268,11 @@ function SidebarView({ projects, sessions, catalogLoading, activeProjectId, acti
     <aside ref={sidebarRef} className="sidebar" aria-label={t('sidebar.nav.aria')} tabIndex={overlay ? -1 : undefined}>
       <div className="sidebar__titlebar drag-region">
         <div className="traffic-light-clearance" aria-hidden="true" />
-        <div className="sidebar__brand no-drag" title={import.meta.env.DEV ? `${cliPlugins ? 'AIO' : HARNESS_PRODUCT_NAMES[activeHarness]} · ${t('sidebar.brand.devTitle')}` : cliPlugins ? 'AIO' : HARNESS_PRODUCT_NAMES[activeHarness]}>
+        <div className="sidebar__brand no-drag" title={import.meta.env.DEV ? `${cliPlugins ? 'topchm' : HARNESS_PRODUCT_NAMES[activeHarness]} · ${t('sidebar.brand.devTitle')}` : cliPlugins ? 'topchm' : HARNESS_PRODUCT_NAMES[activeHarness]}>
           <DevCorner>
             {cliPlugins ? <AppMark size={24} /> : <HarnessMark harness={activeHarness} size={24} />}
           </DevCorner>
-          <span className="brand-switcher__name"><strong>{cliPlugins ? 'AIO' : HARNESS_SHORT_NAMES[activeHarness]}</strong>{cliPlugins ? null : <small>Work</small>}</span>
+          <span className="brand-switcher__name"><strong>{cliPlugins ? 'topchm' : HARNESS_SHORT_NAMES[activeHarness]}</strong>{cliPlugins ? null : <small>Work</small>}</span>
         </div>
         {onClose ? <div className="sidebar__title-actions no-drag">
           <IconButton label={t('layout.hideSidebar', { shortcut: sidebarShortcut })} onClick={onClose}><PanelLeftClose size={16} /></IconButton>

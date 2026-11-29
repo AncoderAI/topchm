@@ -197,7 +197,7 @@ export class CodingCliPluginRegistry {
       const definition = MANIFESTS.get(id)!
       if (!plugin?.installed || !await this.installedManifest(id)) throw new Error(`${definition.name} plugin is not installed`)
       if (!plugin.enabled) throw new Error(`${definition.name} plugin is disabled`)
-      if (!this.compatible(definition)) throw new Error(`${definition.name} plugin is incompatible with this AIO version`)
+      if (!this.compatible(definition)) throw new Error(`${definition.name} plugin is incompatible with this topchm version`)
       const policy = codingCliAdapter(id).executable
       const executable = policy.preferCached
         ? await validatedExecutable(this.executablePaths.get(id)) ?? await this.detectExecutable(id)

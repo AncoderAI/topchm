@@ -52,7 +52,7 @@ function validateAgent(value: unknown): TerminalAgent {
   throw new TypeError('Invalid coding CLI agent')
 }
 
-/** SQLite launch ledger for CLI processes started by the AIO Tauri service. */
+/** SQLite launch ledger for CLI processes started by the topchm Tauri service. */
 export class CodingCliLaunchLedger {
   private database?: DatabaseSync
   private writeQueue = Promise.resolve()

@@ -8,17 +8,17 @@ interface ParsedCommand {
   json: boolean
 }
 
-const HELP = `AIO Bot terminal controller
+const HELP = `topchm Bot terminal controller
 
 Usage:
-  aio-bot list [--json]
-  aio-bot create <omp|claude|codex> [--model <model-id>] [--stdin] [--json]
-  aio-bot send <terminal-id> <prompt>|--stdin [--json]
-  aio-bot close <terminal-id> [--json]
-  aio-bot events [--wait <milliseconds>] [--json]
-  aio-bot report <status> <summary> [--json]
+  topchm-bot list [--json]
+  topchm-bot create <omp|claude|codex> [--model <model-id>] [--stdin] [--json]
+  topchm-bot send <terminal-id> <prompt>|--stdin [--json]
+  topchm-bot close <terminal-id> [--json]
+  topchm-bot events [--wait <milliseconds>] [--json]
+  topchm-bot report <status> <summary> [--json]
 
-Commands operate only on terminals owned by the current AIO Bot session.`
+Commands operate only on terminals owned by the current topchm Bot session.`
 
 function fail(message: string): never {
   throw new Error(message)
@@ -113,7 +113,7 @@ export async function requestBotControl(baseUrl: string, token: string, parsed: 
     signal: AbortSignal.timeout(parsed.command === 'events' ? Math.max(timeoutMs, Number(parsed.args.waitMs) + 2_000) : timeoutMs),
   })
   const result = await response.json() as { error?: unknown }
-  if (!response.ok) fail(typeof result.error === 'string' ? result.error : `AIO Bot control request failed (${response.status})`)
+  if (!response.ok) fail(typeof result.error === 'string' ? result.error : `topchm Bot control request failed (${response.status})`)
   return result
 }
 
@@ -135,9 +135,9 @@ async function main(): Promise<void> {
     process.stdout.write(`${HELP}\n`)
     return
   }
-  const baseUrl = process.env.AIO_BOT_API_URL
-  const token = process.env.AIO_BOT_CAPABILITY
-  if (!baseUrl || !token) fail('This command must run inside an AIO Bot terminal')
+  const baseUrl = process.env.TOPCHM_BOT_API_URL
+  const token = process.env.TOPCHM_BOT_CAPABILITY
+  if (!baseUrl || !token) fail('This command must run inside a topchm Bot terminal')
   if ((parsed.command === 'send' || parsed.command === 'create') && parsed.args.stdin) {
     if (process.stdin.isTTY) fail(`Pipe UTF-8 task text to ${parsed.command} --stdin`)
     process.stdin.setEncoding('utf8')
@@ -157,7 +157,7 @@ async function main(): Promise<void> {
 
 if (require.main === module) {
   main().catch((error) => {
-    process.stderr.write(`aio-bot: ${error instanceof Error ? error.message : String(error)}\n`)
+    process.stderr.write(`topchm-bot: ${error instanceof Error ? error.message : String(error)}\n`)
     process.exitCode = 1
   })
 }

@@ -110,9 +110,9 @@ describe('sidebar terminal restoration', () => {
     expect(container.textContent).toContain('OMP Registry')
     expect(container.textContent).toContain('Claude Registry')
     expect(container.textContent).toContain('Plugin unavailable')
-    expect(container.querySelector('.sidebar__brand')?.textContent).toContain('AIO')
+    expect(container.querySelector('.sidebar__brand')?.textContent).toContain('topchm')
     expect(container.querySelector('.sidebar__brand')?.textContent).not.toContain('Work')
-    expect(container.querySelector('.sidebar__brand [role="img"]')?.getAttribute('aria-label')).toBe('AIO')
+    expect(container.querySelector('.sidebar__brand [role="img"]')?.getAttribute('aria-label')).toBe('topchm')
     const manage = [...container.querySelectorAll<HTMLButtonElement>('.session-row-wrap button')]
       .find((button) => button.textContent === 'Manage plugin')
     await act(async () => manage?.click())

@@ -254,7 +254,7 @@ class CodexRpcClient {
     turn.onProgress?.('connecting')
     this.phase = 'initialize'
     await this.startupRequest(turn, 'initialize', {
-        clientInfo: { name: 'aio', title: 'AIO', version: '1.0.0' },
+        clientInfo: { name: 'topchm', title: 'topchm', version: '1.0.0' },
         capabilities: { experimentalApi: true },
       }, STARTUP_TIMEOUT_MS)
     this.notify('initialized', {})
@@ -537,9 +537,9 @@ class CodexRpcClient {
     if (method === 'item/commandExecution/requestApproval' || method === 'item/fileChange/requestApproval') {
       this.write({ id: message.id, result: { decision: 'decline' } })
     } else if (method === 'execCommandApproval' || method === 'applyPatchApproval') {
-      this.write({ id: message.id, result: { decision: { denied: { rejection: 'AIO Codex runs are read-only' } } } })
+      this.write({ id: message.id, result: { decision: { denied: { rejection: 'topchm Codex runs are read-only' } } } })
     } else {
-      this.write({ id: message.id, error: { code: -32601, message: 'AIO does not grant server request ' + method } })
+      this.write({ id: message.id, error: { code: -32601, message: 'topchm does not grant server request ' + method } })
     }
   }
 

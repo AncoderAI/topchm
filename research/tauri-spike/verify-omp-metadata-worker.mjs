@@ -3,7 +3,7 @@ import { unlink, writeFile } from 'node:fs/promises'
 import { Worker } from 'node:worker_threads'
 
 const [script, path] = process.argv.slice(2)
-const title = 'AIO OMP worker fixture'
+const title = 'topchm OMP worker fixture'
 const slot = JSON.stringify({ type: 'title', title }).padEnd(255) + '\n'
 const header = JSON.stringify({ type: 'session', version: 3, id: 'fixture', cwd: 'fixture', timestamp: '2026-01-01T00:00:00.000Z' })
 await writeFile(path, slot + header + '\n', { flag: 'wx' })

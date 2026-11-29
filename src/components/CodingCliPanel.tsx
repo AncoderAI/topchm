@@ -46,7 +46,7 @@ function tauriDesktop(): TauriDesktop | null {
 }
 async function request<T>(channel: string, args: unknown[]): Promise<T> {
   const tauri = tauriDesktop()
-  if (!tauri) throw new Error('Coding CLI selection is available in the AIO Tauri client.')
+  if (!tauri) throw new Error('Coding CLI selection is available in the topchm Tauri client.')
   return tauri.core.invoke<T>('desktop_request', { channel, args })
 }
 function isCodingSession(value: unknown): value is CodingSession {

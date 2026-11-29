@@ -78,36 +78,36 @@ export class OmpHeadlessExecution {
   }
 
   private startSmoke(cwd: string, prompt: string, resume?: string): OmpStartReceipt {
-    const smokeSessionFile = resolve(cwd, '.aio-smoke-omp.jsonl')
+    const smokeSessionFile = resolve(cwd, '.topchm-smoke-omp.jsonl')
     if (resume && resolve(resume) !== smokeSessionFile) throw new Error('OMP session belongs to a different project')
     const runtimeId = randomUUID()
     const controller = new AbortController()
     this.smokeCancels.set(runtimeId, controller)
     const sessionFile = resume ?? smokeSessionFile
     const runtime = { runtimeId, harness: 'omp' as const, cwd, sessionFile, isStreaming: true }
-    const done = prompt === 'AIO smoke wait for cancel'
+    const done = prompt === 'topchm smoke wait for cancel'
       ? new Promise<Awaited<OmpStartReceipt['done']>>((complete) => {
           controller.signal.addEventListener('abort', () => complete({
-            outcome: { kind: 'cancelled', message: 'AIO smoke cancelled', runtime: { ...runtime, isStreaming: false }, subagentTraces: [] },
+            outcome: { kind: 'cancelled', message: 'topchm smoke cancelled', runtime: { ...runtime, isStreaming: false }, subagentTraces: [] },
             text: '',
           }), { once: true })
         })
-      : prompt === 'AIO smoke stream'
+      : prompt === 'topchm smoke stream'
         ? new Promise<Awaited<OmpStartReceipt['done']>>((complete) => {
             setTimeout(() => {
-              this.onEvent({ runtimeId, event: { type: 'message_update', assistantMessageEvent: { type: 'text_delta', delta: 'AIO smoke ' } } })
+              this.onEvent({ runtimeId, event: { type: 'message_update', assistantMessageEvent: { type: 'text_delta', delta: 'topchm smoke ' } } })
               setTimeout(() => {
                 this.onEvent({ runtimeId, event: { type: 'message_update', assistantMessageEvent: { type: 'text_delta', delta: 'streamed reply' } } })
                 complete({
                   outcome: { kind: 'success', runtime: { ...runtime, isStreaming: false }, subagentTraces: [] },
-                  text: 'AIO smoke streamed reply',
+                  text: 'topchm smoke streamed reply',
                 })
               }, 20)
             }, 0)
           })
         : Promise.resolve({
             outcome: { kind: 'success' as const, runtime: { ...runtime, isStreaming: false }, subagentTraces: [] },
-            text: 'AIO smoke reply: ' + prompt,
+            text: 'topchm smoke reply: ' + prompt,
           })
     void done.finally(() => this.smokeCancels.delete(runtimeId))
     return { runtime, done }

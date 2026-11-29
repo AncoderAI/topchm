@@ -23,7 +23,7 @@ describe('TerminalService', () => {
   })
 
   it.skipIf(process.platform !== 'win32')('rejects an oversized terminal argv before spawning', async () => {
-    const service = new TerminalService(async (cwd) => cwd, () => process.execPath, async (path) => path, 'C:\\fake\\aio-terminal-host.exe')
+    const service = new TerminalService(async (cwd) => cwd, () => process.execPath, async (path) => path, 'C:\\fake\\topchm-terminal-host.exe')
     await expect(service.create({ id: 98, isDestroyed: () => false, send: vi.fn() }, { cwd: process.cwd() }, {
       executable: process.execPath,
       args: ['--', 'x'.repeat(33_000)],
@@ -119,7 +119,7 @@ describe('TerminalService', () => {
         formatSubmission: (text, bracketed) => bracketed ? `\x1b[200~${text}\x1b[201~\x1b[C\r` : `${text}\r`,
       },
     })
-    const longTask = '@\n这是一个用于验证 AIO Bot 提交路径的长多行中文请求。\n第一段要求分析终端输入是否真正执行。\n第二段包含较长内容，并保留多个换行。\n第三段要求完整保留头尾符号。\n@\n'
+    const longTask = '@\n这是一个用于验证 topchm Bot 提交路径的长多行中文请求。\n第一段要求分析终端输入是否真正执行。\n第二段包含较长内容，并保留多个换行。\n第三段要求完整保留头尾符号。\n@\n'
     try {
       await Promise.all([
         service.submitTask(owner, terminalId, longTask),
@@ -213,7 +213,7 @@ describe('TerminalService', () => {
       const child = require('node:child_process').spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
         detached: true, windowsHide: true, stdio: 'ignore',
       })
-      console.log(['AIO_OWNED', process.pid, child.pid, process.env.CLAUDE_CODE_DISABLE_AGENT_VIEW].join(' '))
+      console.log(['TOPCHM_OWNED', process.pid, child.pid, process.env.CLAUDE_CODE_DISABLE_AGENT_VIEW].join(' '))
       setInterval(() => {}, 1000)
     `)
     const { terminalId } = await service.create(owner, { cwd }, {
@@ -225,7 +225,7 @@ describe('TerminalService', () => {
       const [rootPid, childPid] = await vi.waitFor(() => {
         const output = owner.send.mock.calls.filter(([channel]) => channel === 'terminal:data')
           .map(([, event]) => event.data).join('')
-        const pids = /AIO_OWNED (\d+) (\d+) 1/.exec(output)
+        const pids = /TOPCHM_OWNED (\d+) (\d+) 1/.exec(output)
         expect(pids, output).not.toBeNull()
         return [Number(pids![1]), Number(pids![2])]
       }, 4_000)

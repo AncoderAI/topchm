@@ -13,7 +13,7 @@ export const codexAdapter: CodingCliAdapter = {
     provider: 'codex',
     unavailableMessage: 'Codex CLI is not installed',
     executableCandidates(env, platform) {
-      const override = env.AIO_CODEX_BINARY
+      const override = env.TOPCHM_CODEX_BINARY
       if (override) return [override]
       const name = platform === 'win32' ? 'codex.exe' : 'codex'
       const candidates = codingCliExecutableCandidates(name, env, platform)

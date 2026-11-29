@@ -162,7 +162,7 @@ export class CodingActivityHistoryService {
     const knownCwd = summaries.find((summary) => pathKey(summary.cwd) === targetKey)?.cwd
       ?? codingEntries.find((entry) => pathKey(entry.cwd) === targetKey)?.cwd
       ?? restores.find((restore) => isAbsolute(restore.cwd) && pathKey(restore.cwd) === targetKey)?.cwd
-    if (!knownCwd) throw new TypeError('Activity working path has no AIO launch history')
+    if (!knownCwd) throw new TypeError('Activity working path has no topchm launch history')
     const cwd = readablePath(knownCwd)
     if (!projectForCwd(projects, cwd)) throw new TypeError('Activity working path is outside current projects')
     const workspaceKeys = new Set([...summaries, ...codingEntries, ...restores].map((entry) => pathKey(entry.cwd)))

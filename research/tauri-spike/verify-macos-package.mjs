@@ -10,9 +10,9 @@ import { fileURLToPath } from 'node:url'
 const inputApp = process.argv[2] ?? ''
 const app = resolve(inputApp)
 if (process.platform !== 'darwin' || !inputApp || !isAbsolute(inputApp) || !app.endsWith('.app')) {
-  throw new Error('Usage on macOS: node research/tauri-spike/verify-macos-package.mjs <mounted AIO.app>')
+  throw new Error('Usage on macOS: node research/tauri-spike/verify-macos-package.mjs <mounted topchm.app>')
 }
-if (!(await stat(app)).isDirectory()) throw new Error('AIO.app was not found')
+if (!(await stat(app)).isDirectory()) throw new Error('topchm.app was not found')
 
 const resources = join(app, 'Contents', 'Resources', 'probe-sidecar')
 const node = join(resources, 'node')
@@ -41,7 +41,7 @@ assert.equal(handshake.protocol, 1)
 assert.match(handshake.node, /^v24\./)
 
 async function verifySettings() {
-  const profile = await mkdtemp(join(tmpdir(), 'aio-macos-package-'))
+  const profile = await mkdtemp(join(tmpdir(), 'topchm-macos-package-'))
   const child = spawn(node, [service, profile, resources], {
     stdio: ['pipe', 'pipe', 'pipe'],
   })

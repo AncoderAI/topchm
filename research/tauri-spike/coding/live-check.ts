@@ -12,7 +12,7 @@ if (!codex || !claude || ![codex, claude].every((path) => path === '-' || isAbso
 }
 
 async function smoke(executable: string, runner: typeof runCodex, marker: string) {
-  const cwd = await mkdtemp(join(tmpdir(), 'aio-cli-live-'))
+  const cwd = await mkdtemp(join(tmpdir(), 'topchm-cli-live-'))
   try {
     execFileSync('git', ['init', '--quiet'], { cwd, stdio: 'ignore' })
     const common = { executable, cwd, onDelta: () => undefined }
@@ -36,8 +36,8 @@ async function smoke(executable: string, runner: typeof runCodex, marker: string
 }
 
 void Promise.allSettled([
-  codex === '-' ? undefined : smoke(codex, runCodex, 'AIO-CODEX-MAGENTA-737'),
-  claude === '-' ? undefined : smoke(claude, runClaude, 'AIO-CLAUDE-CYAN-514'),
+  codex === '-' ? undefined : smoke(codex, runCodex, 'topchm-CODEX-MAGENTA-737'),
+  claude === '-' ? undefined : smoke(claude, runClaude, 'topchm-CLAUDE-CYAN-514'),
 ]).then((results) => {
   for (const [index, result] of results.entries()) {
     const name = index === 0 ? 'Codex' : 'Claude Code'

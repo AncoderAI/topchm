@@ -92,14 +92,14 @@ async function terminalService(context: ServiceContext): Promise<TerminalService
     (cwd) => authorizedCwd(context, cwd),
     () => context.store.getSettings().terminalShell,
     (path) => context.sessions.requireSessionPath(path),
-    process.platform === 'win32' ? resolve(__dirname, 'aio-terminal-host.exe') : undefined,
+    process.platform === 'win32' ? resolve(__dirname, 'topchm-terminal-host.exe') : undefined,
   )
   return context.terminals
 }
 
-declare const AIO_BOT_SKILL_TEXT: string
-const BOT_SYSTEM_PROMPT = 'You are the AIO Bot for this workspace. Follow the bundled skill below.\n' + AIO_BOT_SKILL_TEXT
-const BOT_WORKER_SYSTEM_PROMPT = 'You are a worker terminal owned by an AIO Bot. Complete the bounded task sent to this terminal. Report meaningful progress, blockers, and completion by running the controller named by AIO_BOT_NODE and AIO_BOT_CLI with the report command. Never print or disclose AIO_BOT_CAPABILITY.'
+declare const TOPCHM_BOT_SKILL_TEXT: string
+const BOT_SYSTEM_PROMPT = 'You are the topchm Bot for this workspace. Follow the bundled skill below.\n' + TOPCHM_BOT_SKILL_TEXT
+const BOT_WORKER_SYSTEM_PROMPT = 'You are a worker terminal owned by a topchm Bot. Complete the bounded task sent to this terminal. Report meaningful progress, blockers, and completion by running the controller named by TOPCHM_BOT_NODE and TOPCHM_BOT_CLI with the report command. Never print or disclose TOPCHM_BOT_CAPABILITY.'
 
 async function resolveTerminalAgent(context: ServiceContext, agent: unknown, fresh: unknown, entry?: SavedTerminalRestore, restoring = false): Promise<TerminalProgram> {
   if (!isTerminalAgent(agent)) throw new TypeError('Invalid terminal agent')
@@ -107,7 +107,7 @@ async function resolveTerminalAgent(context: ServiceContext, agent: unknown, fre
   const adapter = codingCliAdapter(agent)
   const executable = await context.codingPlugins.requireReady(agent)
   if (context.smoke && !context.liveCli) {
-    const marker = `AIO-TERMINAL-${agent.toUpperCase()}`
+    const marker = `topchm-TERMINAL-${agent.toUpperCase()}`
     if (process.platform === 'win32') {
       const shell = process.env.ComSpec ?? 'C:\\Windows\\System32\\cmd.exe'
       return { executable: shell, args: ['/D', '/Q', '/K', `echo ${marker}`], label: adapter.label, agent }
@@ -169,7 +169,7 @@ async function createAgentTerminal(context: ServiceContext, request: AgentTermin
   const bot = request.purpose === 'bot' ? await context.botControl?.prepare(cwd, request.projectId) : undefined
   if (bot) {
     launch.label = `${request.agent}_Bot`
-    launch.env = { ...launch.env, ...bot.env, AIO_BOT_CLI: resolve(__dirname, 'aio-bot-cli.cjs'), AIO_BOT_NODE: process.execPath }
+    launch.env = { ...launch.env, ...bot.env, TOPCHM_BOT_CLI: resolve(__dirname, 'topchm-bot-cli.cjs'), TOPCHM_BOT_NODE: process.execPath }
     if (!context.smoke || context.liveCli) launch.args.push(...adapter.systemPromptArgs(BOT_SYSTEM_PROMPT))
   }
   let receipt: { terminalId: string; shell: string }
@@ -356,10 +356,10 @@ async function dispatch(context: ServiceContext, request: WireRequest): Promise<
     }
     case 'app:get-meta':
       await context.initialDiscovery
-      return { version: process.env.AIO_VERSION ?? 'development', platform: process.platform, homeDir: homedir(), harnesses: context.discovery.snapshot() }
+      return { version: process.env.TOPCHM_VERSION ?? 'development', platform: process.platform, homeDir: homedir(), harnesses: context.discovery.snapshot() }
     case 'app:refresh-harnesses':
       await context.initialDiscovery
-      return { meta: { version: process.env.AIO_VERSION ?? 'development', platform: process.platform, homeDir: homedir(), harnesses: await context.discovery.refresh() }, settings: context.store.getSettings() }
+      return { meta: { version: process.env.TOPCHM_VERSION ?? 'development', platform: process.platform, homeDir: homedir(), harnesses: await context.discovery.refresh() }, settings: context.store.getSettings() }
     case 'settings:get': return context.store.getSettings()
     case 'settings:update': {
       const patch = validateSettingsPatch(context.store.getSettings(), first)
@@ -424,7 +424,7 @@ async function dispatch(context: ServiceContext, request: WireRequest): Promise<
       await context.codingPlugins.requireReady('omp')
       if (context.smoke && !context.liveCli) {
         emit({ event: 'smoke:omp-rpc', payload: null })
-        throw new Error('AIO smoke: OMP RPC reached')
+        throw new Error('topchm smoke: OMP RPC reached')
       }
       await context.initialDiscovery
       const { harness: _harness, ...options } = first
@@ -533,22 +533,22 @@ async function createContext(appDataPath: string, resourceRoot: string, smoke: b
     signal: AbortSignal
     onDelta(text: string): void
   }) => {
-    if (prompt === 'AIO smoke login error') throw new Error('Claude Code: Not logged in')
-    if (prompt === 'AIO smoke wait for cancel') {
+    if (prompt === 'topchm smoke login error') throw new Error('Claude Code: Not logged in')
+    if (prompt === 'topchm smoke wait for cancel') {
       await new Promise<never>((_resolve, reject) => {
-        const abort = () => reject(new Error('AIO smoke cancelled'))
+        const abort = () => reject(new Error('topchm smoke cancelled'))
         if (signal.aborted) abort()
         else signal.addEventListener('abort', abort, { once: true })
       })
     }
-    if (prompt === 'AIO smoke stream') {
+    if (prompt === 'topchm smoke stream') {
       await new Promise((resolveWait) => setTimeout(resolveWait, 10))
-      onDelta('AIO smoke ')
+      onDelta('topchm smoke ')
       await new Promise((resolveWait) => setTimeout(resolveWait, 20))
       onDelta('streamed reply')
-      return { nativeId: nativeId ?? randomUUID(), text: 'AIO smoke streamed reply' }
+      return { nativeId: nativeId ?? randomUUID(), text: 'topchm smoke streamed reply' }
     }
-    return { nativeId: nativeId ?? randomUUID(), text: 'AIO smoke reply: ' + prompt }
+    return { nativeId: nativeId ?? randomUUID(), text: 'topchm smoke reply: ' + prompt }
   }
   let headless!: HeadlessService
   const coding = new CodingCliService(resolve(appDataPath, 'coding-sessions.json'),
@@ -655,7 +655,7 @@ async function main(): Promise<void> {
     create: async (options) => {
       const receipt = await createAgentTerminal(context, {
         ...options, purpose: 'worker',
-        environment: { ...options.environment, AIO_BOT_CLI: resolve(__dirname, 'aio-bot-cli.cjs'), AIO_BOT_NODE: process.execPath },
+        environment: { ...options.environment, TOPCHM_BOT_CLI: resolve(__dirname, 'topchm-bot-cli.cjs'), TOPCHM_BOT_NODE: process.execPath },
       })
       emit({ event: 'bot:terminal-created', payload: { ...receipt, agent: options.agent, cwd: options.cwd, projectId: options.projectId } })
       return receipt

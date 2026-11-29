@@ -12,7 +12,7 @@ function filetime(milliseconds: number): string {
 }
 
 function sessions(): string {
-  const root = mkdtempSync(join(tmpdir(), 'aio-claude-titles-'))
+  const root = mkdtempSync(join(tmpdir(), 'topchm-claude-titles-'))
   roots.push(root)
   return root
 }

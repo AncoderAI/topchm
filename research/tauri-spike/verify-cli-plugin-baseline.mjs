@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
 
 const BASELINE_REVISION = 'c8be068baf0e33b92368a565ae3a0541a2fa7e84'
-const BASELINE_PORTABLE = resolve(process.argv[2] ?? 'research/tauri-spike/src-tauri/target/release/bundle/nsis/AIO_1.0.0_x64-a873c462-portable.exe')
+const BASELINE_PORTABLE = resolve(process.argv[2] ?? 'research/tauri-spike/src-tauri/target/release/bundle/nsis/topchm_1.0.0_x64-a873c462-portable.exe')
 const CURRENT_SIDECAR = resolve('research/tauri-spike/sidecar')
 if (process.platform !== 'win32') throw new Error('The CLI plugin baseline comparison requires Windows')
 
@@ -16,7 +16,7 @@ const archiveHash = createHash('sha256')
 for await (const chunk of createReadStream(BASELINE_PORTABLE)) archiveHash.update(chunk)
 assert.equal(archiveHash.digest('hex'), 'fda1911a1a78d339116c1f3e2ae652938ab6945ed2f2ffdfc594db21dfdc7c3d', 'Unexpected baseline portable package')
 
-const root = await mkdtemp(join(tmpdir(), 'aio-cli-plugin-baseline-'))
+const root = await mkdtemp(join(tmpdir(), 'topchm-cli-plugin-baseline-'))
 const extracted = join(root, 'baseline')
 const profiles = { baseline: join(root, 'baseline-profile'), current: join(root, 'current-profile') }
 const services = new Set()
@@ -131,7 +131,7 @@ async function establishedWorkflow(client, profile) {
   const terminal = await client.request('terminal:create', { cwd: initial[0].primaryFolder, agent: 'claude' })
   const data = await client.event(
     ({ event, payload }) => event === 'terminal:data' && payload.terminalId === terminal.terminalId
-      && payload.data.includes('AIO-TERMINAL-CLAUDE'),
+      && payload.data.includes('topchm-TERMINAL-CLAUDE'),
     'Claude terminal marker was not emitted',
   )
   assert.equal(await client.request('terminal:kill', terminal.terminalId), true)
@@ -147,7 +147,7 @@ async function establishedWorkflow(client, profile) {
     coding,
     sessionCount: sessions.length,
     terminalShell: terminal.shell,
-    terminalMarker: data.payload.data.includes('AIO-TERMINAL-CLAUDE'),
+    terminalMarker: data.payload.data.includes('topchm-TERMINAL-CLAUDE'),
     listMs,
   }
 }
@@ -155,9 +155,9 @@ async function establishedWorkflow(client, profile) {
 async function verifiesPlainShell(client) {
   const [project] = await client.request('projects:list-initial', 'omp', true, 10)
   const { terminalId } = await client.request('terminal:create', { cwd: project.primaryFolder, shell: process.env.ComSpec })
-  await client.request('terminal:input', terminalId, 'set AIO_PLAIN_TEST=PLUGINLESS\recho AIO-%AIO_PLAIN_TEST%-SHELL\r')
+  await client.request('terminal:input', terminalId, 'set TOPCHM_PLAIN_TEST=PLUGINLESS\recho topchm-%TOPCHM_PLAIN_TEST%-SHELL\r')
   await client.event(({ event, payload }) => event === 'terminal:data' && payload.terminalId === terminalId
-    && payload.data.includes('AIO-PLUGINLESS-SHELL'), 'Plain project terminal did not execute its command')
+    && payload.data.includes('topchm-PLUGINLESS-SHELL'), 'Plain project terminal did not execute its command')
   assert(await client.request('terminal:kill', terminalId))
 }
 
@@ -170,7 +170,7 @@ async function restoresOriginalTerminalAfterReinstall() {
   const launch = { cwd: project.primaryFolder, projectId: project.id, agent: 'claude' }
   const first = await original.request('terminal:create', launch)
   await original.event(({ event, payload }) => event === 'terminal:data' && payload.terminalId === first.terminalId
-    && payload.data.includes('AIO-TERMINAL-CLAUDE'), 'Original CLI did not start')
+    && payload.data.includes('topchm-TERMINAL-CLAUDE'), 'Original CLI did not start')
   await original.request('coding-plugins:set', 'claude', 'uninstall')
   await original.close(true)
 
@@ -186,7 +186,7 @@ async function restoresOriginalTerminalAfterReinstall() {
   assert.equal((await resumed.request('terminal:list-restorable', [project.id]))[project.id][0].id, restoreId)
   const receipt = await resumed.request('terminal:create', { ...launch, restoreId })
   await resumed.event(({ event, payload }) => event === 'terminal:data' && payload.terminalId === receipt.terminalId
-    && payload.data.includes('AIO-TERMINAL-CLAUDE'), 'Restored CLI did not start')
+    && payload.data.includes('topchm-TERMINAL-CLAUDE'), 'Restored CLI did not start')
   await assert.rejects(resumed.request('terminal:create', { ...launch, restoreId }), /already open/i)
   assert.equal(await resumed.request('terminal:kill', receipt.terminalId), true)
   await resumed.close(true)
@@ -214,7 +214,7 @@ try {
   })
   if (extraction.error) throw extraction.error
   if (extraction.status !== 0) throw new Error(`Could not extract ${BASELINE_PORTABLE}: ${extraction.stderr}`)
-  const baselineSidecar = join(extracted, '$PLUGINSDIR', 'AIO', 'probe-sidecar')
+  const baselineSidecar = join(extracted, '$PLUGINSDIR', 'topchm', 'probe-sidecar')
   const baseline = new WireService(
     `baseline ${BASELINE_REVISION}`,
     join(baselineSidecar, 'node.exe'),
@@ -247,7 +247,7 @@ try {
   })
   assert.equal(job.pluginId, 'claude')
   const completedJob = await waitForTerminalJob(current, job)
-  assert.equal(completedJob.text, 'AIO smoke reply: baseline comparison')
+  assert.equal(completedJob.text, 'topchm smoke reply: baseline comparison')
 
   for (const { id } of plugins) await current.request('coding-plugins:set', id, 'uninstall')
   await verifiesPlainShell(current)

@@ -24,7 +24,7 @@ for (const [label, path] of [['node executable', node], ['workbench service', se
   if (!isAbsolute(path)) throw new Error(`${label} must be an absolute path: ${path}`)
 }
 
-const profile = await mkdtemp(join(tmpdir(), 'aio-cli-plugins-'))
+const profile = await mkdtemp(join(tmpdir(), 'topchm-cli-plugins-'))
 const services = new Set()
 
 class WireService {
@@ -210,7 +210,7 @@ async function isolatesDisabledProviderFromReadyProvider() {
     pluginId: 'claude', projectId: project.id, cwd: project.primaryFolder, prompt: 'provider isolation',
   })
   const completed = started.status === 'completed' ? started : await waitForJob(client, started.id, 'completed')
-  assert.equal(completed.text, 'AIO smoke reply: provider isolation')
+  assert.equal(completed.text, 'topchm smoke reply: provider isolation')
   await client.close()
 }
 
@@ -232,7 +232,7 @@ async function preservesPeerPluginsAcrossEveryPluginLifecycle() {
       })
       await waitForEvent(
         client,
-        () => output(terminal.terminalId).includes(`AIO-TERMINAL-${agent.toUpperCase()}`),
+        () => output(terminal.terminalId).includes(`topchm-TERMINAL-${agent.toUpperCase()}`),
         `${agent} terminal did not start while testing ${pluginId} isolation`,
       )
       return terminal
@@ -283,7 +283,7 @@ async function preservesPeerPluginsAcrossEveryPluginLifecycle() {
       })
       const completed = started.status === 'completed' ? started : await waitForJob(client, started.id, 'completed')
       assert.equal(completed.status, 'completed')
-      assert.equal(completed.text, `AIO smoke reply: ${pluginId} uninstall must preserve ${peerId}`)
+      assert.equal(completed.text, `topchm smoke reply: ${pluginId} uninstall must preserve ${peerId}`)
     }
 
     const reinstalled = await client.request('coding-plugins:set', pluginId, 'install')
@@ -317,7 +317,7 @@ async function preservesPeerPluginsAcrossEveryPluginLifecycle() {
     })
     const restored = restoredJob.status === 'completed' ? restoredJob : await waitForJob(client, restoredJob.id, 'completed')
     assert.equal(restored.status, 'completed')
-    assert.equal(restored.text, `AIO smoke reply: ${pluginId} reinstalled`)
+    assert.equal(restored.text, `topchm smoke reply: ${pluginId} reinstalled`)
     await client.close()
     process.stdout.write(`${pluginId} plugin lifecycle preserved both peer plugins\n`)
   }
@@ -332,7 +332,7 @@ async function completesAndResumesEveryHeadlessPlugin() {
       pluginId, projectId: project.id, cwd: project.primaryFolder, prompt: `${pluginId} first`,
     })
     const completed = started.status === 'completed' ? started : await waitForJob(client, started.id, 'completed')
-    assert.equal(completed.text, `AIO smoke reply: ${pluginId} first`)
+    assert.equal(completed.text, `topchm smoke reply: ${pluginId} first`)
     assert.equal(typeof completed.resume, 'string', `${pluginId} should return a resume identity`)
     assert(completed.resume.length > 0, `${pluginId} resume identity should not be empty`)
     const resumed = await client.request('headless:start', {
@@ -340,7 +340,7 @@ async function completesAndResumesEveryHeadlessPlugin() {
       prompt: `${pluginId} resumed`, resume: completed.resume,
     })
     const resumedResult = resumed.status === 'completed' ? resumed : await waitForJob(client, resumed.id, 'completed')
-    assert.equal(resumedResult.text, `AIO smoke reply: ${pluginId} resumed`)
+    assert.equal(resumedResult.text, `topchm smoke reply: ${pluginId} resumed`)
     assert.equal(resumedResult.resume, completed.resume)
   }
   const terminalEvents = client.events.filter(({ event, payload }) => event === 'headless:event' && payload.status === 'completed')
@@ -354,23 +354,23 @@ async function streamsIncrementalHeadlessUpdates() {
   for (const pluginId of ['omp', 'claude', 'codex']) {
     await client.request('coding-plugins:set', pluginId, 'install')
     const started = await client.request('headless:start', {
-      pluginId, projectId: project.id, cwd: project.primaryFolder, prompt: 'AIO smoke stream',
+      pluginId, projectId: project.id, cwd: project.primaryFolder, prompt: 'topchm smoke stream',
     })
     const partial = await waitForEvent(
       client,
       ({ event, payload }) => event === 'headless:event' && payload.id === started.id
-        && payload.status === 'running' && payload.text === 'AIO smoke ',
+        && payload.status === 'running' && payload.text === 'topchm smoke ',
       `${pluginId} headless smoke job did not publish the first incremental chunk`,
     )
     const combined = await waitForEvent(
       client,
       ({ event, payload }) => event === 'headless:event' && payload.id === started.id
-        && payload.status === 'running' && payload.text === 'AIO smoke streamed reply',
+        && payload.status === 'running' && payload.text === 'topchm smoke streamed reply',
       `${pluginId} headless smoke job did not publish both incremental chunks`,
     )
     assert.notEqual(partial.payload.text, combined.payload.text)
     const completed = await waitForJob(client, started.id, 'completed')
-    assert.equal(completed.text, 'AIO smoke streamed reply')
+    assert.equal(completed.text, 'topchm smoke streamed reply')
   }
   await client.close()
 }
@@ -431,7 +431,7 @@ async function rejectsForeignResumeTokensAfterColdRestart() {
   })
   const resumedResult = resumed.status === 'completed' ? resumed : await waitForJob(reopened, resumed.id, 'completed')
   assert.equal(resumedResult.resume, completed.resume)
-  assert.equal(resumedResult.text, 'AIO smoke reply: valid cold resume')
+  assert.equal(resumedResult.text, 'topchm smoke reply: valid cold resume')
   const codexResumed = await reopened.request('headless:start', {
     pluginId: 'codex', projectId: project.id, cwd: project.primaryFolder,
     prompt: 'valid cold Codex resume', resume: codexCompleted.resume,
@@ -440,7 +440,7 @@ async function rejectsForeignResumeTokensAfterColdRestart() {
     ? codexResumed
     : await waitForJob(reopened, codexResumed.id, 'completed')
   assert.equal(codexResumedResult.resume, codexCompleted.resume)
-  assert.equal(codexResumedResult.text, 'AIO smoke reply: valid cold Codex resume')
+  assert.equal(codexResumedResult.text, 'topchm smoke reply: valid cold Codex resume')
   const ompResumed = await reopened.request('headless:start', {
     pluginId: 'omp', projectId: project.id, cwd: project.primaryFolder,
     prompt: 'valid cold OMP resume', resume: ompCompleted.resume,
@@ -449,7 +449,7 @@ async function rejectsForeignResumeTokensAfterColdRestart() {
     ? ompResumed
     : await waitForJob(reopened, ompResumed.id, 'completed')
   assert.equal(ompResumedResult.resume, ompCompleted.resume)
-  assert.equal(ompResumedResult.text, 'AIO smoke reply: valid cold OMP resume')
+  assert.equal(ompResumedResult.text, 'topchm smoke reply: valid cold OMP resume')
   await reopened.close()
 }
 
@@ -459,7 +459,7 @@ async function cancelsAHeadlessJob() {
   for (const pluginId of ['omp', 'claude', 'codex']) {
     await client.request('coding-plugins:set', pluginId, 'install')
     const started = await client.request('headless:start', {
-      pluginId, projectId: project.id, cwd: project.primaryFolder, prompt: 'AIO smoke wait for cancel',
+      pluginId, projectId: project.id, cwd: project.primaryFolder, prompt: 'topchm smoke wait for cancel',
     })
     assert.equal(started.status, 'running')
     assert.equal(await client.request('headless:cancel', started.id), true)
@@ -488,16 +488,16 @@ async function comparesNewAndMigratedInstallations() {
     }`)
     const shell = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe')
     const compiler = spawnSync(shell, ['-NoProfile', '-NonInteractive', '-Command',
-      "$ErrorActionPreference='Stop'; Add-Type -Path $env:AIO_FIXTURE_SOURCE -OutputAssembly $env:AIO_FIXTURE_BINARY -OutputType ConsoleApplication"], {
-      env: { ...process.env, AIO_FIXTURE_SOURCE: source, AIO_FIXTURE_BINARY: claude },
+      "$ErrorActionPreference='Stop'; Add-Type -Path $env:TOPCHM_FIXTURE_SOURCE -OutputAssembly $env:TOPCHM_FIXTURE_BINARY -OutputType ConsoleApplication"], {
+      env: { ...process.env, TOPCHM_FIXTURE_SOURCE: source, TOPCHM_FIXTURE_BINARY: claude },
       timeout: 15_000, windowsHide: true,
     })
     if (compiler.error) throw compiler.error
     assert.equal(compiler.status, 0, compiler.stderr?.toString())
   }
   const env = { ...process.env, HOME: home, USERPROFILE: home, APPDATA: home, LOCALAPPDATA: home,
-    AIO_CLAUDE_BINARY: process.platform === 'win32' ? join(home, 'missing-claude.exe') : claude,
-    AIO_CODEX_BINARY: join(home, 'missing-codex.exe') }
+    TOPCHM_CLAUDE_BINARY: process.platform === 'win32' ? join(home, 'missing-claude.exe') : claude,
+    TOPCHM_CODEX_BINARY: join(home, 'missing-codex.exe') }
   // Only executable discovery runs here. No vendor receives a prompt.
   const fresh = new WireService({ dataPath: join(profile, 'new-user'), smoke: false, env })
   assert((await fresh.request('coding-plugins:list')).every((plugin) => !plugin.installed && !plugin.ready))
@@ -601,15 +601,15 @@ async function controlsWorkerFromPackagedBotTerminal() {
   )
   const bot = await client.request('terminal:create', { cwd: project.primaryFolder, projectId: project.id, agent: 'claude', role: 'bot' })
   const output = (id) => client.events.filter(e => e.event === 'terminal:data' && e.payload.terminalId === id).map(e => e.payload.data).join('')
-  await waitForEvent(client, () => output(bot.terminalId).includes('AIO-TERMINAL-CLAUDE'), 'Missing Bot PTY')
+  await waitForEvent(client, () => output(bot.terminalId).includes('topchm-TERMINAL-CLAUDE'), 'Missing Bot PTY')
   const run = (command) => client.request('terminal:input', bot.terminalId, command + '\r')
-  const cli = '"%AIO_BOT_NODE%" "%AIO_BOT_CLI%"'
+  const cli = '"%TOPCHM_BOT_NODE%" "%TOPCHM_BOT_CLI%"'
   const receiptPath = join(project.primaryFolder, 'worker.json')
   await run('echo NATIVE-FIRST-TASK|' + cli + ' create codex --stdin --json > "' + receiptPath + '" && echo CREATE-%OS%-OK')
   await waitForEvent(client, () => output(bot.terminalId).includes('CREATE-Windows_NT-OK'), 'Bundled Bot CLI failed to create a worker')
   const { terminalId } = JSON.parse(await readFile(receiptPath, 'utf8'))
   assert.equal(typeof terminalId, 'string')
-  await waitForEvent(client, () => output(terminalId).includes('AIO-TERMINAL-CODEX'), 'Missing worker PTY')
+  await waitForEvent(client, () => output(terminalId).includes('topchm-TERMINAL-CODEX'), 'Missing worker PTY')
   await waitForEvent(client, () => output(terminalId).includes('NATIVE-FIRST-TASK'), 'Codex did not receive its native initial prompt')
   await run(cli + ' send ' + terminalId + ' "echo WORKER-%COMPUTERNAME%-OK"')
   await waitForEvent(client, () => output(terminalId).includes('WORKER-' + process.env.COMPUTERNAME + '-OK'), 'Worker did not receive Bot prompt')
@@ -634,12 +634,12 @@ try {
   if (!botOnly && !isolationOnly) await keepsImportedProjectsBeyondTheRecentLimit()
   if (isolationOnly) {
     await preservesPeerPluginsAcrossEveryPluginLifecycle()
-    process.stdout.write('AIO coding CLI plugin isolation matrix passed\n')
+    process.stdout.write('topchm coding CLI plugin isolation matrix passed\n')
   } else if (botOnly) {
     await controlsWorkerFromPackagedBotTerminal()
-    process.stdout.write('AIO packaged Bot CLI created, instructed and closed a worker PTY\n')
+    process.stdout.write('topchm packaged Bot CLI created, instructed and closed a worker PTY\n')
   } else if (projectsOnly) {
-    process.stdout.write('AIO sidecar imported and persisted 21 projects; recent list remains capped at 20\n')
+    process.stdout.write('topchm sidecar imported and persisted 21 projects; recent list remains capped at 20\n')
   } else {
     await comparesNewAndMigratedInstallations()
     await preservesDormantRestoreEntriesAcrossPluginLifecycle()
@@ -651,7 +651,7 @@ try {
     await streamsIncrementalHeadlessUpdates()
     await rejectsForeignResumeTokensAfterColdRestart()
     await cancelsAHeadlessJob()
-    process.stdout.write('AIO coding CLI plugin and headless sidecar verification passed\n')
+    process.stdout.write('topchm coding CLI plugin and headless sidecar verification passed\n')
   }
 } finally {
   await Promise.allSettled([...services].map((client) => client.close()))

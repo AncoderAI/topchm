@@ -1,4 +1,4 @@
-# AIO Bot 方案与开发计划
+# topchm Bot 方案与开发计划
 
 用户在底部选择无 Bot（默认）、OMP、Claude Code 或 Codex。选择后启动独立 PTY，标签使用 CLI 名称加 _Bot。输入通过该 PTY 的标识路由，即使用户正在查看工作终端也应送达 Bot。
 
@@ -9,7 +9,7 @@
 ## 实施和验收
 
 1. 实现四项选择、终端角色和按实例投递的输入路径。验证切换标签、关闭 Bot、切换项目和启动失败。
-2. 实现受当前 Bot 会话约束的脚本入口，复用终端生命周期，在 AIO 中显示工作终端。
+2. 实现受当前 Bot 会话约束的脚本入口，复用终端生命周期，在 topchm 中显示工作终端。
 3. 关联工作终端的进度、完成和异常退出事件，投递到所属 Bot，区分 CLI 进程退出与一次任务完成。
 4. 添加操作说明和回归覆盖，运行类型检查、定向测试并按 Windows Tauri 交付流程构建和验证。
 
@@ -52,10 +52,10 @@ Tauri 前后端 TypeScript 检查及 Rust 格式检查通过；Bot 选择、终�
 
 ## 手工输入的独立验收
 
-用户补充，直接在 AIO 的 Codex 终端手工输入再按 Enter 也会留下草稿。该操作走 xterm 键盘输入及 terminal:input，不经过 Bot send 或底部 Composer。新增验收应在真实 WebView2 中聚焦终端、逐键输入、按 Enter，并用本地模型接口断言收到恰好一个用户请求。同时覆盖中文输入法的候选确认与实际提交、Shift+Enter 换行，避免重复发送。
+用户补充，直接在 topchm 的 Codex 终端手工输入再按 Enter 也会留下草稿。该操作走 xterm 键盘输入及 terminal:input，不经过 Bot send 或底部 Composer。新增验收应在真实 WebView2 中聚焦终端、逐键输入、按 Enter，并用本地模型接口断言收到恰好一个用户请求。同时覆盖中文输入法的候选确认与实际提交、Shift+Enter 换行，避免重复发送。
 
 ## Codex 手工回车修正与复验
 
-AIO 启动的交互式 Codex 使用 `disable_paste_burst=true`，避免终端键盘经异步 IPC 到达时被识别为粘贴连击。终端组件将按键交给 xterm 处理，避免提前取消 Enter 的默认行为。可运行 `node research/tauri-spike/verify-codex-terminal-enter.mjs <Codex 可执行文件绝对路径>` 复验。它启动独立的调试工作台和本地模拟接口，在聚焦的 WebView2 终端逐键输入英文，提交中文输入法文本，再按一次 Enter，断言 Codex 0.172.0 发出恰好一次、正文完全一致的请求。
+topchm 启动的交互式 Codex 使用 `disable_paste_burst=true`，避免终端键盘经异步 IPC 到达时被识别为粘贴连击。终端组件将按键交给 xterm 处理，避免提前取消 Enter 的默认行为。可运行 `node research/tauri-spike/verify-codex-terminal-enter.mjs <Codex 可执行文件绝对路径>` 复验。它启动独立的调试工作台和本地模拟接口，在聚焦的 WebView2 终端逐键输入英文，提交中文输入法文本，再按一次 Enter，断言 Codex 0.172.0 发出恰好一次、正文完全一致的请求。
 
 随包 Bot 生命周期、WebView2 工作台 smoke、TypeScript 和 38 项定向回归均通过。模型提交验证使用本地接口。

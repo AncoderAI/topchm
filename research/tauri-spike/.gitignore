@@ -1,6 +1,6 @@
 /sidecar/node
 /sidecar/node.exe
-/sidecar/aio-terminal-host.exe
+/sidecar/topchm-terminal-host.exe
 /sidecar/node_modules/
 /sidecar/workbench-service.cjs
 /sidecar/omp-metadata-worker.cjs

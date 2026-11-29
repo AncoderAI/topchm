@@ -11,7 +11,7 @@ const managers: TrackedAgentRpcManager[] = []
 type Ledger = Pick<CodingCliLaunchLedger, 'record'>
 
 function fakeOmp(): { cwd: string; script: string } {
-  const cwd = mkdtempSync(join(tmpdir(), 'aio-tracked-omp-'))
+  const cwd = mkdtempSync(join(tmpdir(), 'topchm-tracked-omp-'))
   roots.push(cwd)
   const script = join(cwd, 'fake-omp.cjs')
   writeFileSync(script, `#!/usr/bin/env node
@@ -75,7 +75,7 @@ describe('TrackedAgentRpcManager', () => {
 
   it('does not record a process that fails before OMP admission completes', async () => {
     const launchLedger = ledger()
-    const agents = manager(join(tmpdir(), 'missing-aio-omp.cjs'), launchLedger)
+    const agents = manager(join(tmpdir(), 'missing-topchm-omp.cjs'), launchLedger)
 
     await expect(agents.start({ cwd: tmpdir() })).rejects.toThrow()
     expect(launchLedger.record).not.toHaveBeenCalled()

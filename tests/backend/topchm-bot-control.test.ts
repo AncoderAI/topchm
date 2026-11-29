@@ -15,9 +15,9 @@ function fixture() {
 }
 
 async function request(env: Record<string, string>, path: string, init: RequestInit = {}) {
-  return fetch(env.AIO_BOT_API_URL + path, {
+  return fetch(env.TOPCHM_BOT_API_URL + path, {
     ...init,
-    headers: { authorization: `Bearer ${env.AIO_BOT_CAPABILITY}`, 'content-type': 'application/json', ...init.headers },
+    headers: { authorization: `Bearer ${env.TOPCHM_BOT_CAPABILITY}`, 'content-type': 'application/json', ...init.headers },
   })
 }
 
@@ -29,8 +29,8 @@ describe('BotControlService', () => {
       service.prepare('D:\\two'),
     ])
 
-    expect(first.env.AIO_BOT_API_URL).toBe(second.env.AIO_BOT_API_URL)
-    expect(first.env.AIO_BOT_CAPABILITY).not.toBe(second.env.AIO_BOT_CAPABILITY)
+    expect(first.env.TOPCHM_BOT_API_URL).toBe(second.env.TOPCHM_BOT_API_URL)
+    expect(first.env.TOPCHM_BOT_CAPABILITY).not.toBe(second.env.TOPCHM_BOT_CAPABILITY)
     expect((await request(first.env, '/v1/terminals')).status).toBe(200)
     expect((await request(second.env, '/v1/terminals')).status).toBe(200)
   })
@@ -67,7 +67,7 @@ describe('BotControlService', () => {
     service.attach(second.id, 'bot-2')
     await request(first.env, '/v1/terminals', { method: 'POST', body: JSON.stringify({ agent: 'claude' }) })
 
-    expect((await fetch(first.env.AIO_BOT_API_URL + '/v1/terminals')).status).toBe(401)
+    expect((await fetch(first.env.TOPCHM_BOT_API_URL + '/v1/terminals')).status).toBe(401)
     expect((await request(second.env, '/v1/terminals/worker-1', { method: 'DELETE' })).status).toBe(404)
   })
 

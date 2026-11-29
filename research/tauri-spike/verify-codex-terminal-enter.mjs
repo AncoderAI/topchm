@@ -9,7 +9,7 @@ const cli = process.argv[2]
 if (process.platform !== 'win32' || !cli || !isAbsolute(cli)) {
   throw new Error('Usage from the repository root: node research/tauri-spike/verify-codex-terminal-enter.mjs <absolute Codex executable>')
 }
-const root = await mkdtemp(resolve('.aio-enter-test-'))
+const root = await mkdtemp(resolve('.topchm-enter-test-'))
 const profile = join(root, 'profile')
 const project = join(root, 'project')
 const codexHome = join(root, 'codex-home')
@@ -48,7 +48,7 @@ try {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const mock = 'http://127.0.0.1:' + server.address().port + '/v1'
-  await writeFile(join(codexHome, 'config.toml'), `model = "${model}"\nmodel_provider = "aio_fixture"\n[model_providers.aio_fixture]\nname = "Local mock"\nbase_url = "${mock}"\nenv_key = "OPENAI_API_KEY"\nwire_api = "responses"\n[projects.'${project}']\ntrust_level = "trusted"\n`)
+  await writeFile(join(codexHome, 'config.toml'), `model = "${model}"\nmodel_provider = "topchm_fixture"\n[model_providers.topchm_fixture]\nname = "Local mock"\nbase_url = "${mock}"\nenv_key = "OPENAI_API_KEY"\nwire_api = "responses"\n[projects.'${project}']\ntrust_level = "trusted"\n`)
   await writeFile(join(codexHome, 'auth.json'), JSON.stringify({ OPENAI_API_KEY: 'local-test-fixture' }))
   const reserve = createServer().listen(0, '127.0.0.1')
   await once(reserve, 'listening')
@@ -66,7 +66,7 @@ try {
   let stderr = ''
   child.stderr.on('data', data => { stderr = (stderr + data).slice(-1000) })
   const page = await wait(async () => {
-    if (child.exitCode !== null) throw new Error('AIO exited ' + child.exitCode + ': ' + stderr)
+    if (child.exitCode !== null) throw new Error('topchm exited ' + child.exitCode + ': ' + stderr)
     try { return (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(p => p.type === 'page') } catch { return undefined }
   }, 'WebView2 debugging page')
   socket = new WebSocket(page.webSocketDebuggerUrl)
@@ -103,16 +103,16 @@ try {
   })()`)
   await cdp('Page.reload')
   await wait(() => evaluate('Boolean(document.querySelector("[data-testid=coding-runtime-select] button"))'), 'runtime picker')
-  await evaluate(`window.aioTestOutput = ''; window.prime.terminal.onData(event => { window.aioTestOutput += event.data }); document.querySelector('[data-testid=coding-runtime-select] button').click()`)
+  await evaluate(`window.topchmTestOutput = ''; window.prime.terminal.onData(event => { window.topchmTestOutput += event.data }); document.querySelector('[data-testid=coding-runtime-select] button').click()`)
   await wait(() => evaluate(`[...document.querySelectorAll('[role=menuitemradio]')].find(node => node.textContent.trim() === 'Codex' && !node.disabled)?.click() ?? Boolean([...document.querySelectorAll('[role=tab]')].find(node => node.textContent.includes('Codex')))`), 'Codex terminal')
-  await wait(() => evaluate(`Boolean(document.querySelector('.terminal-surface:not([hidden]) .xterm-helper-textarea') && window.aioTestOutput.includes('Ask Codex'))`), 'Codex editor')
+  await wait(() => evaluate(`Boolean(document.querySelector('.terminal-surface:not([hidden]) .xterm-helper-textarea') && window.topchmTestOutput.includes('Ask Codex'))`), 'Codex editor')
   await evaluate(`document.querySelector('.terminal-surface:not([hidden]) .xterm-helper-textarea').focus()`)
   await evaluate(`window.keyEvents = []; for (const name of ['keydown','compositionstart','compositionend']) window.addEventListener(name, e => window.keyEvents.push([e.type,e.key,e.keyCode,e.isComposing,e.isTrusted]), true)`)
   const key = async (name, code, vk, text, modifiers = 0) => {
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code, windowsVirtualKeyCode: vk, text, modifiers })
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code, windowsVirtualKeyCode: vk, modifiers })
   }
-  const english = 'aioqwerty'
+  const english = 'topchmqwerty'
   for (const ch of english) await key(ch, 'Key' + ch.toUpperCase(), ch.toUpperCase().charCodeAt(0), ch)
   const chinese = '中文输入验证'
   await cdp('Input.imeSetComposition', { text: 'zhongwen', selectionStart: 8, selectionEnd: 8 })

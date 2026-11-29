@@ -92,7 +92,7 @@ export class BotControlService {
     const session: BotSession = { id: randomUUID(), token: randomBytes(32).toString('hex'), cwd, projectId, workers: new Set(), events: [], waiters: new Set() }
     this.sessions.set(session.id, session)
     this.tokens.set(session.token, { session })
-    return { id: session.id, env: { AIO_BOT_API_URL: baseUrl, AIO_BOT_SESSION_ID: session.id, AIO_BOT_CAPABILITY: session.token } }
+    return { id: session.id, env: { TOPCHM_BOT_API_URL: baseUrl, TOPCHM_BOT_SESSION_ID: session.id, TOPCHM_BOT_CAPABILITY: session.token } }
   }
 
   attach(id: string, terminalId: string): void {
@@ -208,7 +208,7 @@ export class BotControlService {
         const receipt = await this.operations.create({
           agent, cwd: session.cwd, projectId: session.projectId, fresh: true, ...(model ? { model } : {}),
           ...(typeof initialPrompt === 'string' ? { initialPrompt } : {}),
-          environment: { AIO_BOT_API_URL: this.baseUrl!, AIO_BOT_CAPABILITY: workerToken },
+          environment: { TOPCHM_BOT_API_URL: this.baseUrl!, TOPCHM_BOT_CAPABILITY: workerToken },
         })
         if (this.sessions.get(session.id) !== session) {
           await this.operations.kill(receipt.terminalId).catch(() => false)

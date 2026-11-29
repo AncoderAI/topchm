@@ -12,7 +12,7 @@ const pluginOnly = process.argv.includes('--plugin-only')
 const sidebarOnly = process.argv.includes('--sidebar-only')
 const distArgument = process.argv.find((argument) => argument.startsWith('--dist='))?.slice('--dist='.length)
 const root = distArgument ? resolve(distArgument) : resolve(import.meta.dirname, 'workbench-dist')
-const browserPath = process.env.AIO_TEST_BROWSER ?? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
+const browserPath = process.env.TOPCHM_TEST_BROWSER ?? 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe'
 
 const contentTypes = new Map([
   ['.css', 'text/css'], ['.html', 'text/html'], ['.js', 'text/javascript'], ['.json', 'application/json'],
@@ -135,7 +135,7 @@ async function installBridge(page, fixture) {
         default: throw new Error(`Unexpected test bridge request: ${channel}`)
       }
     }
-    Object.defineProperty(window, '__AIO_PLUGIN_TEST__', { value: state })
+    Object.defineProperty(window, '__TOPCHM_PLUGIN_TEST__', { value: state })
     Object.defineProperty(window, '__TAURI__', { value: {
       core: { invoke: (_command, { channel, args }) => reply(channel, args) },
       event: { listen: async (name, listener) => {
@@ -188,9 +188,9 @@ async function verifyOpenProjects(browser, catalog) {
   }
   const imports = await openScenario(browser, plugins, [])
   try {
-    await imports.waitForFunction(() => window.__AIO_PLUGIN_TEST__.calls.some(({ channel }) => channel === 'app:take-open-folder'))
+    await imports.waitForFunction(() => window.__TOPCHM_PLUGIN_TEST__.calls.some(({ channel }) => channel === 'app:take-open-folder'))
     await imports.evaluate((projects) => {
-      const state = window.__AIO_PLUGIN_TEST__
+      const state = window.__TOPCHM_PLUGIN_TEST__
       state.queuedProjects.push(...projects)
       for (const entry of state.listeners) entry.listener({ payload: { event: 'app:open-folder' } })
     }, projects)
@@ -242,7 +242,7 @@ async function verifyTerminalLaunchFeedback(browser, catalog) {
     try {
       await page.locator('.sidebar').getByRole('button', { name: /Hide sidebar/ }).click()
       await page.locator('.sidebar').waitFor({ state: 'hidden' })
-      await page.evaluate(() => { window.__AIO_PLUGIN_TEST__.holdTerminalLaunch = true })
+      await page.evaluate(() => { window.__TOPCHM_PLUGIN_TEST__.holdTerminalLaunch = true })
       await page.locator('[data-testid="coding-runtime-select"]').getByRole('button').click()
       const start = performance.now()
       await page.getByRole('menuitemradio', { name: entry.name }).click()
@@ -252,13 +252,13 @@ async function verifyTerminalLaunchFeedback(browser, catalog) {
       await startup.waitFor()
       console.log(`${entry.name} startup feedback visible after ${Math.round(performance.now() - start)} ms (mocked bridge)`)
       assert.equal(await terminal.locator('.terminal-live-dot.is-connected').count(), 0)
-      await page.waitForFunction(() => typeof window.__AIO_PLUGIN_TEST__.releaseTerminalLaunch === 'function')
-      await page.evaluate(() => window.__AIO_PLUGIN_TEST__.releaseTerminalLaunch())
+      await page.waitForFunction(() => typeof window.__TOPCHM_PLUGIN_TEST__.releaseTerminalLaunch === 'function')
+      await page.evaluate(() => window.__TOPCHM_PLUGIN_TEST__.releaseTerminalLaunch())
       await terminal.locator('.terminal-live-dot.is-connected').waitFor()
       assert(await startup.isVisible(), `${entry.name} should still show startup progress until the shell emits text`)
       await page.evaluate(() => {
-        for (const { listener } of window.__AIO_PLUGIN_TEST__.listeners) {
-          listener({ payload: { event: 'terminal:data', payload: { terminalId: 'layout-terminal', data: 'AIO terminal fixture\r\n' } } })
+        for (const { listener } of window.__TOPCHM_PLUGIN_TEST__.listeners) {
+          listener({ payload: { event: 'terminal:data', payload: { terminalId: 'layout-terminal', data: 'topchm terminal fixture\r\n' } } })
         }
       })
       await startup.waitFor({ state: 'hidden' })
@@ -270,12 +270,12 @@ async function verifyTerminalLaunchFeedback(browser, catalog) {
         await composer.focus()
         assert(await xterm.evaluate((node) => node === document.activeElement))
         await page.keyboard.press('Enter')
-        await page.waitForFunction(() => window.__AIO_PLUGIN_TEST__.calls.some(({ channel, args }) => channel === 'terminal:input' && args[1] === '\r'))
-        const keys = await page.evaluate(() => window.__AIO_PLUGIN_TEST__.calls.filter(({ channel }) => channel === 'terminal:input').map(({ args }) => args[1]))
+        await page.waitForFunction(() => window.__TOPCHM_PLUGIN_TEST__.calls.some(({ channel, args }) => channel === 'terminal:input' && args[1] === '\r'))
+        const keys = await page.evaluate(() => window.__TOPCHM_PLUGIN_TEST__.calls.filter(({ channel }) => channel === 'terminal:input').map(({ args }) => args[1]))
         assert.deepEqual(keys, ['d', 'e', 'm', 'o', '\r'])
         assert(await xterm.evaluate((node) => node === document.activeElement))
         const cdp = await page.context().newCDPSession(page)
-        const terminalInputs = () => page.evaluate(() => window.__AIO_PLUGIN_TEST__.calls
+        const terminalInputs = () => page.evaluate(() => window.__TOPCHM_PLUGIN_TEST__.calls
           .filter(({ channel }) => channel === 'terminal:input').map(({ args }) => args[1]))
         const compose = (text) => cdp.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length })
         const samples = [['nihao', '你好'], ['zhongwen ceshi', '中文测试'], ['qing jiancha', '请检查']]
@@ -292,7 +292,7 @@ async function verifyTerminalLaunchFeedback(browser, catalog) {
           if (round % 2 === 1) await composer.focus()
           assert(await xterm.evaluate((node) => node === document.activeElement), `IME focus lost before Enter on round ${round + 1}`)
           await page.keyboard.press('Enter')
-          await page.waitForFunction((count) => window.__AIO_PLUGIN_TEST__.calls
+          await page.waitForFunction((count) => window.__TOPCHM_PLUGIN_TEST__.calls
             .filter(({ channel }) => channel === 'terminal:input').slice(count).some(({ args }) => args[1] === '\r'), previousCount)
           assert.equal((await terminalInputs()).slice(previousCount).join(''), `${characters}\r`, `IME text or Enter mismatch on round ${round + 1}`)
           assert(await xterm.evaluate((node) => node === document.activeElement), `IME focus lost after Enter on round ${round + 1}`)
@@ -326,7 +326,7 @@ async function verifySidebarTerminalResize(browser, catalog) {
       await drawer.evaluate(async (node) => {
         await Promise.all(node.getAnimations().map((animation) => animation.finished))
       })
-      const readResizes = () => page.evaluate(() => window.__AIO_PLUGIN_TEST__.calls
+      const readResizes = () => page.evaluate(() => window.__TOPCHM_PLUGIN_TEST__.calls
         .filter(({ channel }) => channel === 'terminal:resize').length)
       const settle = () => page.locator('.auto-hide-panel--sidebar').evaluate(async (panel) => {
         await new Promise(requestAnimationFrame)
@@ -375,9 +375,9 @@ async function verifyTerminalKeyboardPriority(browser, catalog) {
     await terminal.getByLabel('New terminal').click()
     await page.waitForFunction(() => document.querySelector('.terminal-tab.is-active')?.textContent.includes('2'))
     await terminal.locator('.terminal-tab.is-active .is-connected').waitFor()
-    const inputs = () => page.evaluate(() => window.__AIO_PLUGIN_TEST__.calls
+    const inputs = () => page.evaluate(() => window.__TOPCHM_PLUGIN_TEST__.calls
       .filter((call) => call.channel === 'terminal:input').map((call) => call.args))
-    const expectInput = (key) => page.waitForFunction((key) => window.__AIO_PLUGIN_TEST__.calls.some(
+    const expectInput = (key) => page.waitForFunction((key) => window.__TOPCHM_PLUGIN_TEST__.calls.some(
       ({ channel, args }) => channel === 'terminal:input' && args[0] === 'layout-terminal-2' && args[1] === key,
     ), key)
     await toolbarToggle.focus()
@@ -444,7 +444,7 @@ async function verifyClaudeExecutableConfiguration(browser, catalog) {
     await claudeCard.getByRole('button', { name: 'Use automatic detection' }).click()
     await claudeCard.getByText('Source: Native installation').waitFor()
     await page.evaluate(() => {
-      const target = window.__AIO_PLUGIN_TEST__.plugins.find((entry) => entry.id === 'claude')
+      const target = window.__TOPCHM_PLUGIN_TEST__.plugins.find((entry) => entry.id === 'claude')
       Object.assign(target, {
         available: false,
         ready: false,
@@ -464,7 +464,7 @@ async function verifyClaudeExecutableConfiguration(browser, catalog) {
 }
 
 async function codingHistoryCalls(page) {
-  return page.evaluate(() => window.__AIO_PLUGIN_TEST__.calls
+  return page.evaluate(() => window.__TOPCHM_PLUGIN_TEST__.calls
     .map(({ channel }) => channel)
     .filter((channel) => channel === 'app:list-coding-cli-history' || channel === 'app:refresh-coding-cli-history'))
 }
@@ -483,7 +483,7 @@ async function verifyLazyActivityHistory(browser, catalog) {
   const table = activity.getByRole('table', { name: 'First project' })
   await table.getByRole('cell', { name: 'OMP', exact: true }).waitFor()
   const firstRowMs = Math.round(performance.now() - start)
-  await activity.waitForFunction(() => window.__AIO_PLUGIN_TEST__.calls.some(({ channel }) => channel === 'app:refresh-coding-cli-history'))
+  await activity.waitForFunction(() => window.__TOPCHM_PLUGIN_TEST__.calls.some(({ channel }) => channel === 'app:refresh-coding-cli-history'))
   assert.deepEqual(await codingHistoryCalls(activity), ['app:list-coding-cli-history', 'app:refresh-coding-cli-history'])
   await table.getByRole('columnheader', { name: 'Workspace size' }).waitFor()
   await table.getByRole('cell', { name: '4 KiB', exact: true }).waitFor()

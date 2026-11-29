@@ -1553,9 +1553,9 @@ test.describe('Prime Work desktop smoke', () => {
     const drawer = page.locator('.terminal-drawer:not([hidden])')
     await expect(drawer.locator('.terminal-live-dot.is-connected')).toBeVisible()
     await drawer.locator('.xterm-helper-textarea').click()
-    await page.keyboard.type(`"${process.execPath}" -e "if (process.env.NO_COLOR === undefined) process.stdout.write(String.fromCharCode(27)+'[31m'+'AIO'+'-ANSI-COLOR'+String.fromCharCode(27)+'[0m')"`)
+    await page.keyboard.type(`"${process.execPath}" -e "if (process.env.NO_COLOR === undefined) process.stdout.write(String.fromCharCode(27)+'[31m'+'topchm'+'-ANSI-COLOR'+String.fromCharCode(27)+'[0m')"`)
     await page.keyboard.press('Enter')
-    await expect(drawer.locator('.xterm-rows .xterm-fg-1').filter({ hasText: 'AIO-ANSI-COLOR' })).toBeVisible()
+    await expect(drawer.locator('.xterm-rows .xterm-fg-1').filter({ hasText: 'topchm-ANSI-COLOR' })).toBeVisible()
   })
 
   test('keeps the same terminal through project, page and session navigation', async () => {
@@ -1614,8 +1614,8 @@ test.describe('Prime Work desktop smoke', () => {
       await page.keyboard.type(command)
       await page.keyboard.press('Enter')
     }
-    const store = (value: string) => windows ? `set AIO_PROJECT_TERMINAL=${value}` : `export AIO_PROJECT_TERMINAL=${value}`
-    const read = windows ? 'echo %AIO_PROJECT_TERMINAL%-shell' : 'echo "${AIO_PROJECT_TERMINAL}-shell"'
+    const store = (value: string) => windows ? `set TOPCHM_PROJECT_TERMINAL=${value}` : `export TOPCHM_PROJECT_TERMINAL=${value}`
+    const read = windows ? 'echo %TOPCHM_PROJECT_TERMINAL%-shell' : 'echo "${TOPCHM_PROJECT_TERMINAL}-shell"'
 
     await expect(page.locator('.project-row__main')).toHaveText('Multi-folder fixture')
     await toggle.click()

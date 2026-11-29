@@ -3,7 +3,7 @@
 version = 4
 
 [[package]]
-name = "aio-terminal-host"
+name = "topchm-terminal-host"
 version = "1.0.0"
 dependencies = [
  "windows-sys",

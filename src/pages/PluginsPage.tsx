@@ -188,7 +188,7 @@ export function PluginsPage({ cliSettings, harness, skills, warnings, loading, a
   }
   const capabilityControl = (skill: SkillRecord) => {
     if (skill.kind === 'mcp' && skill.availability?.available === false) {
-      const external = skill.availability.detail.includes('managed outside AIO')
+      const external = skill.availability.detail.includes('managed outside topchm')
       const label = external ? t('page.plugins.externallyManaged', { name: skill.name }) : t('page.plugins.unavailableName', { name: skill.name })
       return <span className="plugin-toggle" role="img" aria-label={label} aria-describedby={capabilityDetailId(skill)}><ShieldCheck aria-hidden="true" size={14}/></span>
     }

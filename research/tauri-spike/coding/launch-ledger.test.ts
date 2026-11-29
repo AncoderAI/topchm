@@ -11,7 +11,7 @@ const temporaryDirectories: string[] = []
 const execFileAsync = promisify(execFile)
 
 async function createLedger(): Promise<{ ledger: CodingCliLaunchLedger; directory: string; file: string }> {
-  const directory = await mkdtemp(join(tmpdir(), 'aio-coding-launch-ledger-'))
+  const directory = await mkdtemp(join(tmpdir(), 'topchm-coding-launch-ledger-'))
   temporaryDirectories.push(directory)
   const file = join(directory, 'launches.sqlite3')
   return { ledger: new CodingCliLaunchLedger(file), directory, file }

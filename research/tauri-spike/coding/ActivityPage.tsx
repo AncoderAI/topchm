@@ -7,14 +7,14 @@ import './activity.css'
 
 const copy = {
   'zh-CN': {
-    history: 'AIO 启动记录', processes: '运行中的进程', path: '工作路径', count: '启动次数', bytes: '工作区大小',
+    history: 'topchm 启动记录', processes: '运行中的进程', path: '工作路径', count: '启动次数', bytes: '工作区大小',
     refresh: '刷新', loading: '正在读取启动记录…', measuring: '正在重新统计工作区大小…', error: '无法读取启动记录。', sizeError: '部分工作区大小未能更新。',
-    empty: '该项目暂无从 AIO 启动 CLI 的记录。', noProjects: '添加项目后，可在这里查看 CLI 启动记录。', unknown: '未知',
+    empty: '该项目暂无从 topchm 启动 CLI 的记录。', noProjects: '添加项目后，可在这里查看 CLI 启动记录。', unknown: '未知',
   },
   en: {
-    history: 'Launches from AIO', processes: 'Running processes', path: 'Working directory', count: 'Launches', bytes: 'Workspace size',
+    history: 'Launches from topchm', processes: 'Running processes', path: 'Working directory', count: 'Launches', bytes: 'Workspace size',
     refresh: 'Refresh', loading: 'Reading launch history…', measuring: 'Recalculating workspace sizes…', error: 'Could not read launch history.', sizeError: 'Could not update some workspace sizes.',
-    empty: 'No CLI launches from AIO recorded for this project.', noProjects: 'Add a project to see its CLI launch history.', unknown: 'Unknown',
+    empty: 'No CLI launches from topchm recorded for this project.', noProjects: 'Add a project to see its CLI launch history.', unknown: 'Unknown',
   },
 }
 

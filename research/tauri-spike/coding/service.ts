@@ -166,7 +166,7 @@ export class CodingCliService {
     for (const session of stored) {
       if (session.status === 'running') {
         session.status = 'failed'
-        session.error = 'The previous AIO process closed before the turn completed.'
+        session.error = 'The previous topchm process closed before the turn completed.'
         session.revision += 1
       }
       this.sessions.set(session.id, session)
@@ -246,7 +246,7 @@ export class CodingCliService {
     }
     if (this.active.has(id) || previous?.status === 'running') throw new Error('A turn is already running for this session')
     if (previous && !previous.nativeId) throw new Error('This session has no native resume point. Start a new session.')
-    if (!previous && this.sessions.size >= MAX_SESSIONS) throw new Error('AIO coding CLI history has reached its session limit')
+    if (!previous && this.sessions.size >= MAX_SESSIONS) throw new Error('topchm coding CLI history has reached its session limit')
     const session: StoredSession = {
       id, provider, cwd,
       status: 'running',
@@ -344,7 +344,7 @@ export class CodingCliService {
       delete session.progress
       session.revision += 1
       try { await this.persist() }
-      catch { session.error = 'AIO could not save this coding CLI session.'; session.status = 'failed' }
+      catch { session.error = 'topchm could not save this coding CLI session.'; session.status = 'failed' }
       this.active.delete(session.id)
       this.publish(snapshot(session))
     }

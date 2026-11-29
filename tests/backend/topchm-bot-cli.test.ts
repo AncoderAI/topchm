@@ -3,7 +3,7 @@ import { parseBotCliArgs, requestBotControl } from '../../research/tauri-spike/b
 
 afterEach(() => vi.unstubAllGlobals())
 
-describe('AIO Bot CLI', () => {
+describe('topchm Bot CLI', () => {
   it('allows a shell to stream a multiline prompt without passing shell delimiters', () => {
     expect(parseBotCliArgs(['send', 'worker', '--stdin', '--json'])).toEqual({
       command: 'send', args: { terminalId: 'worker', stdin: true }, json: true,

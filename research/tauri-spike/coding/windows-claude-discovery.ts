@@ -160,7 +160,7 @@ export class WindowsClaudeDiscovery {
 
   private async scan(explicitPath: string | undefined): Promise<CachedDetection> {
     const env = process.env
-    const override = envValue(env, 'AIO_CLAUDE_BINARY')?.trim()
+    const override = envValue(env, 'TOPCHM_CLAUDE_BINARY')?.trim()
     const deadline = Date.now() + probeBudgetMs
     const seen = new Set<string>()
     let failed = false

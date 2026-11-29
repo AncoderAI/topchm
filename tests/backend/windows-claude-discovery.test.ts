@@ -42,7 +42,7 @@ describe('Windows Claude Code discovery', () => {
     vi.stubEnv('LOCALAPPDATA', local)
     vi.stubEnv('APPDATA', `${home}\\AppData\\Roaming`)
     vi.stubEnv('NPM_CONFIG_PREFIX', '')
-    vi.stubEnv('AIO_CLAUDE_BINARY', '')
+    vi.stubEnv('TOPCHM_CLAUDE_BINARY', '')
     mocks.files.clear()
     mocks.versions.clear()
     mocks.registryPath = ''
@@ -57,7 +57,7 @@ describe('Windows Claude Code discovery', () => {
   afterEach(() => vi.unstubAllEnvs())
 
   it('finds the native install outside all PATH values after an invalid environment override', async () => {
-    vi.stubEnv('AIO_CLAUDE_BINARY', 'C:\\gone\\claude.exe')
+    vi.stubEnv('TOPCHM_CLAUDE_BINARY', 'C:\\gone\\claude.exe')
     executable(native)
     expect(await new WindowsClaudeDiscovery().detect()).toEqual({ path: native, version: '2.1.302', source: 'native' })
   })

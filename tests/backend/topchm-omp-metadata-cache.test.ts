@@ -6,7 +6,7 @@ import type { SessionMetadata } from '../../electron/main/sessions/metadata'
 import { createOmpMetadataCache } from '../../research/tauri-spike/omp-metadata-cache'
 
 it('reuses persisted metadata and reparses a changed session or corrupt cache', async () => {
-  const directory = await mkdtemp(join(tmpdir(), 'aio-omp-cache-'))
+  const directory = await mkdtemp(join(tmpdir(), 'topchm-omp-cache-'))
   const session = join(directory, 'session.jsonl')
   const cacheFile = join(directory, 'metadata.json')
   const reader = vi.fn(async (filePath: string): Promise<SessionMetadata> => ({
